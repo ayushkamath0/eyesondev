@@ -1,0 +1,12 @@
+.local/
+__pycache__/
+node_modules/
+dist/
+public/edition.json
+.env*
+.vercel/
+EyesOnDev.html
+
+validation/
+snapshot.json
+.venv/

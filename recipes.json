@@ -1,0 +1,167 @@
+{
+  "https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/": {
+    "headline": "crates.io is changing how it lists versions",
+    "summary": "API clients that read only the first page could silently lose most of a crate’s version history. Cargo itself is unaffected.",
+    "impact": "On February 1, 2027, the versions endpoint will default to ten results per page. The main crate response will also omit several fields by default. Follow the next-page pointer or consider the sparse index for version lists.",
+    "tags": [
+      "Rust",
+      "APIs",
+      "Backend",
+      "Testing"
+    ],
+    "credit": "Tobias Bieniek for the crates.io team",
+    "project": {
+      "art": 0,
+      "name": "Build a pagination contract tester",
+      "pitch": "Catch missing versions before your dependency tools ship incomplete results.",
+      "level": "Intermediate",
+      "time": "6–10 hours",
+      "stack": "Python · pytest · HTTPX",
+      "reason": "Dependency dashboards can show a plausible but incomplete history. Give maintainers a repeatable check before the February API change.",
+      "steps": [
+        "Make a local fake registry with 23 versions served in pages of 10, 10 and 3.",
+        "Compare an intentionally first-page-only client with a client that follows meta.next_page.",
+        "Assert 23 unique versions, report the 13 missing from the first client and stop on repeated cursors."
+      ],
+      "skills": "Contract testing, pagination and regression design",
+      "done": "Recover all 23 IDs across three pages, flag the 13 missing IDs in the broken client and terminate on a repeated cursor."
+    }
+  },
+  "https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/": {
+    "headline": "Kubernetes tests a process limit for each Pod",
+    "summary": "Operators can evaluate finer limits for workloads sharing the same node. The feature is still alpha.",
+    "impact": "A node-wide policy can be too coarse for a mixed cluster. Kubernetes 1.38 gives operators an experimental way to set a different process budget per Pod. Treat feature availability as part of any manifest review.",
+    "tags": [
+      "Kubernetes",
+      "Infrastructure",
+      "Platform"
+    ],
+    "credit": "Bhargavi Gudi",
+    "project": {
+      "art": 1,
+      "name": "Map process budgets across Pods",
+      "pitch": "Review workload limits in manifests without touching a live cluster.",
+      "level": "Intermediate",
+      "time": "8–12 hours",
+      "stack": "Go · YAML · CLI",
+      "reason": "The alpha setting introduces another place for operators to declare limits. Reviewers need to know which workloads depend on that feature.",
+      "steps": [
+        "Read two sample manifests and a declared cluster feature profile.",
+        "Separate explicitly limited Pods from those relying on node defaults.",
+        "Produce a review warning for an unsupported feature, with a fixture proving the behavior."
+      ],
+      "skills": "Configuration parsing and compatibility testing",
+      "done": "Pass three fixtures: explicit budget, node default and unsupported cluster. Only the last produces a compatibility warning."
+    }
+  },
+  "https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/": {
+    "headline": "Cargo can now pick a default build profile",
+    "summary": "Rust 1.101 adds separate preferences for everyday builds and installed tools.",
+    "impact": "A build that seems identical in two workspaces may be using different profiles. Check build.profile and install.profile when comparing local and CI behavior.",
+    "tags": [
+      "Rust",
+      "Tooling",
+      "Testing"
+    ],
+    "credit": "The Rust Release Team",
+    "project": {
+      "art": 2,
+      "name": "Explain a Cargo profile mismatch",
+      "pitch": "Compare two workspaces and pinpoint differences in their build defaults.",
+      "level": "Beginner",
+      "time": "3–5 hours",
+      "stack": "Rust · TOML · cargo test",
+      "reason": "New profile settings make build and installation defaults independently configurable. Teams need to compare the settings behind inconsistent results.",
+      "steps": [
+        "Read two explicit TOML files without running build commands.",
+        "Compare build.profile and install.profile separately.",
+        "Test unset, equal and conflicting settings. Show the exact file and key in the diff."
+      ],
+      "skills": "CLI development and fixtures",
+      "done": "Pass equal, unset and conflicting fixtures. Report the exact changed key and file for each mismatch."
+    }
+  },
+  "https://go.dev/blog/jsonv2": {
+    "headline": "Go’s new JSON API changes how duplicates are handled",
+    "summary": "The v2 decoder rejects duplicate names by default. Legacy input could behave differently after migration.",
+    "impact": "A change in parsing defaults can affect compatibility even when the Go structs stay the same. Compare both decoders on a small corpus of representative, non-sensitive payloads.",
+    "tags": [
+      "Go",
+      "APIs",
+      "Backend",
+      "Data",
+      "Testing"
+    ],
+    "credit": "Michael Pratt, Joe Tsai, Daniel Martí, Johan Brandhorst-Satzkorn, Roger Peppe and Damien Neil",
+    "project": {
+      "art": 3,
+      "name": "Compare Go JSON decoders",
+      "pitch": "Find input changes before migrating a service to the new decoder.",
+      "level": "Intermediate",
+      "time": "6–9 hours",
+      "stack": "Go 1.27 · testing · JSON",
+      "reason": "The same input may be accepted by one API and refused by another. A corpus makes migration decisions reviewable.",
+      "steps": [
+        "Prepare local fixtures for nested names, repeated keys and valid controls.",
+        "Decode each fixture with both packages and record success or error class.",
+        "Make the suite fail on an unreviewed difference and export a comparison table."
+      ],
+      "skills": "Data contracts and differential testing",
+      "done": "Produce six decoder outcomes from three fixtures and two APIs. Fail CI on any difference from the reviewed baseline."
+    }
+  },
+  "https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/": {
+    "headline": "kubectl preferences reach stable status",
+    "summary": "Kubernetes 1.38 gives teams a stable path to share command preferences.",
+    "impact": "Check whether your team relies on shell-specific conventions when a client preference file could make the same decisions visible during review.",
+    "tags": [
+      "Kubernetes",
+      "Platform",
+      "Tooling"
+    ],
+    "credit": "Maciej Szulik",
+    "project": {
+      "art": 4,
+      "name": "Review kubectl defaults in a pull request",
+      "pitch": "Make shared command preferences understandable to new teammates.",
+      "level": "Beginner",
+      "time": "4–6 hours",
+      "stack": "Python · YAML · pytest",
+      "reason": "Stable preferences make common settings worth reviewing alongside team documentation.",
+      "steps": [
+        "Load two sample preference files using a safe parser.",
+        "Render added, removed and changed preferences.",
+        "Verify a reordered file produces an empty diff."
+      ],
+      "skills": "Developer tooling and semantic comparisons",
+      "done": "Detect one addition, one change and one removal. Reordering identical input must produce zero changes."
+    }
+  },
+  "https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/": {
+    "headline": "Rust trials parallel compiler work on nightly",
+    "summary": "More frontend work can run across cores. Test the trade-off on your builds before drawing conclusions.",
+    "impact": "The compiler team is testing parallel frontend execution on nightly. Compare repeat builds using one pinned nightly version and consistent cache conditions.",
+    "tags": [
+      "Rust",
+      "Tooling",
+      "Infrastructure"
+    ],
+    "credit": "Jakub Beránek for the Compiler Team",
+    "project": {
+      "art": 5,
+      "name": "Measure the Rust nightly trade-off",
+      "pitch": "Compare compile time and memory on a pinned workspace.",
+      "level": "Advanced",
+      "time": "1–2 days",
+      "stack": "Rust · Python · CSV",
+      "reason": "Parallel frontend work may reduce waiting while using more memory. A repeatable experiment can reveal which constraint matters.",
+      "steps": [
+        "Fix the toolchain and use an owned example workspace.",
+        "Separate cold and warm builds and alternate supported configurations.",
+        "Report median elapsed time and peak memory with raw trial data."
+      ],
+      "skills": "Benchmark design and process instrumentation",
+      "done": "Record at least five timed runs per configuration for both cold and warm builds, with medians and peak memory."
+    }
+  }
+}

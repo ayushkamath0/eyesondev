@@ -1,0 +1,29 @@
+[
+  {
+    "source": "Rust",
+    "attempts": 1,
+    "http": 200,
+    "bytes": 194783,
+    "sha256": "0db086afc8bc7a3beddacf435eba3f7696d0b12904cf29e40fe66359c26c3b2d",
+    "seconds": 0.3561870999401435,
+    "entries": 10
+  },
+  {
+    "source": "Go",
+    "attempts": 1,
+    "http": 200,
+    "bytes": 325308,
+    "sha256": "443bbf86250276700892f96ab3e285024412b1ce5c1d0466fe92b91f9da89177",
+    "seconds": 0.45148400007747114,
+    "entries": 10
+  },
+  {
+    "source": "Kubernetes",
+    "attempts": 1,
+    "http": 200,
+    "bytes": 1199319,
+    "sha256": "d606386d92d02eebb49f157406e367d7ef2822d0c6b379169a10ab42fee8c57f",
+    "seconds": 0.3509459999622777,
+    "entries": 50
+  }
+]

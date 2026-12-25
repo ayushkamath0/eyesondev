@@ -1,0 +1,1300 @@
+{
+  "delay": 0.12,
+  "python": "3.13.2",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "logical_cpus": 12,
+  "postgres": 160013,
+  "httpx": "0.28.1",
+  "inputs": [
+    {
+      "source": "Rust",
+      "attempts": 1,
+      "http": 200,
+      "bytes": 194783,
+      "sha256": "0db086afc8bc7a3beddacf435eba3f7696d0b12904cf29e40fe66359c26c3b2d",
+      "seconds": 0.3561870999401435,
+      "entries": 10
+    },
+    {
+      "source": "Go",
+      "attempts": 1,
+      "http": 200,
+      "bytes": 325308,
+      "sha256": "443bbf86250276700892f96ab3e285024412b1ce5c1d0466fe92b91f9da89177",
+      "seconds": 0.45148400007747114,
+      "entries": 10
+    },
+    {
+      "source": "Kubernetes",
+      "attempts": 1,
+      "http": 200,
+      "bytes": 1199319,
+      "sha256": "d606386d92d02eebb49f157406e367d7ef2822d0c6b379169a10ab42fee8c57f",
+      "seconds": 0.3509459999622777,
+      "entries": 50
+    }
+  ],
+  "trials": [
+    {
+      "pair": 0,
+      "mode": "sequential",
+      "seconds": 0.6061759000876918,
+      "rows_per_second": 115.47803201987,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.24003900005482137
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.21015189995523542
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.15233299997635186
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1524461000226438
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.18856730009429157
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15652860002592206
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 0,
+      "mode": "concurrent",
+      "seconds": 0.2181903999298811,
+      "rows_per_second": 320.82071448833494,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.15920590003952384
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.21081479999702424
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.16748100006952882
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.14966029999777675
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.17084059992339462
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.152930699987337
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 0,
+      "mode": "processes",
+      "seconds": 1.30192670004908,
+      "rows_per_second": 53.766467802957834,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 1.1579391000559554
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 1.1699739000760019
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 1.1528467000462115
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.19342500006314367
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.22890650003682822
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.18023930001072586
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 1,
+      "mode": "concurrent",
+      "seconds": 0.1736276000738144,
+      "rows_per_second": 403.1617091420999,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.14752140000928193
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.16940049990080297
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.14010400010738522
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15978910005651414
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.18767160002607852
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1435901999939233
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 1,
+      "mode": "processes",
+      "seconds": 1.613620899966918,
+      "rows_per_second": 43.380697412530495,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 1.472299600020051
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 1.484767600079067
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 1.4675717999925837
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15704640001058578
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.19021280005108565
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1611718999920413
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 1,
+      "mode": "sequential",
+      "seconds": 0.4754714999580756,
+      "rows_per_second": 147.2222835778216,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.1457620000001043
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.18699449999257922
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.13398610008880496
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.13869379996322095
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15776819991879165
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.14119410002604127
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 2,
+      "mode": "processes",
+      "seconds": 1.1461366000585258,
+      "rows_per_second": 61.07474449068771,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 1.0125334999756888
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 1.0348635000409558
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 1.0067019000416622
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.16581740009132773
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.2100633999798447
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1548980000661686
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 2,
+      "mode": "sequential",
+      "seconds": 0.5038590999320149,
+      "rows_per_second": 138.92772802842106,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.16315899998880923
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.18782230000942945
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.1469406000105664
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.17395239998586476
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.2082611999940127
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15809200005605817
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 2,
+      "mode": "concurrent",
+      "seconds": 0.22395869996398687,
+      "rows_per_second": 312.557627862888,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.18182559998240322
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.21779919997788966
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.16686379991006106
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15473019995260984
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.20561679999809712
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.16677080001682043
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 3,
+      "mode": "sequential",
+      "seconds": 0.47137319995090365,
+      "rows_per_second": 148.50229076937535,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.1571464000735432
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.17076100001577288
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.13856230000965297
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1743321999674663
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.2002222000155598
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.16003100003581494
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 3,
+      "mode": "concurrent",
+      "seconds": 0.18100300000514835,
+      "rows_per_second": 386.73392152621204,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.15886099997442216
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.17511469998862594
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.14503149990923703
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.16001739993225783
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1747349000070244
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1500755000161007
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 3,
+      "mode": "processes",
+      "seconds": 0.8982215999858454,
+      "rows_per_second": 77.93177095841727,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.8112792000174522
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.8167641999898478
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.8080560000380501
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15838609996717423
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.17732790007721633
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.14944929990451783
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 4,
+      "mode": "concurrent",
+      "seconds": 0.21464679995551705,
+      "rows_per_second": 326.1171376163383,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.1780556000303477
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.21043300000019372
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.18649709993042052
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1647946999873966
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.182659599930048
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1472774000139907
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 4,
+      "mode": "processes",
+      "seconds": 0.9572243000147864,
+      "rows_per_second": 73.12810591929049,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.8741886999923736
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.8783948000054806
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.8699104000115767
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15639519994147122
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.17249730008188635
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1458455000538379
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 4,
+      "mode": "sequential",
+      "seconds": 0.4969594000140205,
+      "rows_per_second": 140.8565770121767,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.15627509995829314
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.18367480009328574
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.15318709996063262
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.16029849997721612
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.18131119990721345
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.14468160003889352
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 5,
+      "mode": "processes",
+      "seconds": 0.9988730000331998,
+      "rows_per_second": 70.0789790070143,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.9281991999596357
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.9314080999465659
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.923544800025411
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.154691300005652
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.17081539996434003
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.147687999997288
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 5,
+      "mode": "sequential",
+      "seconds": 0.5049181999638677,
+      "rows_per_second": 138.63631773425726,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.17551999993156642
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.19018879998475313
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.13517690007574856
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15191929996944964
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.17606089997570962
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15648449992295355
+        }
+      ],
+      "after": 70
+    },
+    {
+      "pair": 5,
+      "mode": "concurrent",
+      "seconds": 0.17557979992125183,
+      "rows_per_second": 398.6791193029907,
+      "feeds": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.1534830000018701
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 50,
+          "seconds": 0.17160959995817393
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 10,
+          "seconds": 0.14526400004979223
+        }
+      ],
+      "sql": {
+        "n": 70,
+        "unique_urls": 70,
+        "fingerprint": "91789b5dad78ebd7e854797a9d393a89"
+      },
+      "recheck": [
+        {
+          "source": "Go",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.15664159995503724
+        },
+        {
+          "source": "Kubernetes",
+          "attempts": 1,
+          "records": 50,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.1741124999243766
+        },
+        {
+          "source": "Rust",
+          "attempts": 1,
+          "records": 10,
+          "http": 200,
+          "status": "ok",
+          "changed": 0,
+          "seconds": 0.14666830003261566
+        }
+      ],
+      "after": 70
+    }
+  ]
+}

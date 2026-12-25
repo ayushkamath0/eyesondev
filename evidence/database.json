@@ -1,0 +1,25 @@
+{
+  "tables": [
+    {
+      "source": "Go",
+      "rows": 10,
+      "unique_links": 10,
+      "distinct_digests": 10
+    },
+    {
+      "source": "Kubernetes",
+      "rows": 50,
+      "unique_links": 50,
+      "distinct_digests": 50
+    },
+    {
+      "source": "Rust",
+      "rows": 10,
+      "unique_links": 10,
+      "distinct_digests": 10
+    }
+  ],
+  "verified_export": 70,
+  "plans": 7,
+  "tests": 14
+}

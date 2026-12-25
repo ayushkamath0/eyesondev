@@ -1,0 +1,266 @@
+[
+  {
+    "name": "chrome",
+    "width": 1440,
+    "version": "159.0.8154.113",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "chrome",
+    "width": 390,
+    "version": "159.0.8154.113",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "msedge",
+    "width": 1440,
+    "version": "159.0.4402.78",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "msedge",
+    "width": 390,
+    "version": "159.0.4402.78",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "firefox",
+    "width": 1440,
+    "version": "162.0.1",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "firefox",
+    "width": 390,
+    "version": "162.0.1",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "webkit",
+    "width": 1440,
+    "version": "27.2",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  {
+    "name": "webkit",
+    "width": 390,
+    "version": "27.2",
+    "scans": [
+      {
+        "view": "briefing",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "project",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "latest-dark",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      },
+      {
+        "view": "saved-fallback",
+        "overflow": 0,
+        "violations": [],
+        "manual": []
+      }
+    ],
+    "errors": [],
+    "passed": true
+  }
+]

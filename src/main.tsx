@@ -1,0 +1,692 @@
+import baseline from '../snapshot.json'
+import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Art, Icon, Logo } from './icons'
+import {
+  defaults,
+  rank,
+  explain,
+  type Preferences,
+  type Project,
+  type Story,
+  type Edition,
+} from './rank.ts'
+import notice from '../public/rust-license.txt?raw'
+import './style.css'
+
+const pages = ['Briefing', 'Projects', 'Saved', 'Sources']
+const technologies = ['Rust', 'Kubernetes', 'Go']
+const cc = 'https://creativecommons.org/licenses/by/4.0/'
+const label = (s: Story) => s.headline || s.title
+const day = (date: string) =>
+  new Date(date).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+const checked = (date: string | null) =>
+  date
+    ? new Date(date).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      })
+    : 'Awaiting first refresh'
+const arrow = <Icon name="right" />
+const sourceTerms = (source: string) =>
+  source === 'Rust'
+    ? 'https://github.com/rust-lang/blog.rust-lang.org/blob/main/LICENSE-MIT'
+    : source === 'Go'
+      ? 'https://go.dev/copyright'
+      : 'https://github.com/kubernetes/website/blob/main/LICENSE'
+type Saved = { story: Story; project: boolean }
+type Reader = { prefs: Preferences; dark: boolean; saved: Saved[] }
+function load(): Reader {
+  try {
+    const stored = JSON.parse(localStorage.getItem('eyes.reader.v1') || 'null')
+    if (stored?.prefs?.topics instanceof Array && Array.isArray(stored.saved)) return stored
+  } catch {}
+  return { prefs: defaults, dark: matchMedia('(prefers-color-scheme: dark)').matches, saved: [] }
+}
+function Out({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children} <Icon name="external" size={15} />
+    </a>
+  )
+}
+function Meta({ p }: { p: Project }) {
+  return (
+    <div className="by">
+      <span>
+        <Icon name="level" size={16} />
+        {p.level}
+      </span>
+      <span>
+        <Icon name="clock" size={16} />
+        {p.time}
+      </span>
+    </div>
+  )
+}
+function Profile({ prefs, apply }: { prefs: Preferences; apply: (v: Preferences) => void }) {
+  const [choice, setChoice] = useState(prefs)
+  return (
+    <div className="pref">
+      {[
+        technologies,
+        ['Backend', 'APIs', 'Data', 'Testing', 'Tooling', 'Infrastructure', 'Platform'],
+      ].map((list, i) => (
+        <section key={i}>
+          <h2>{i ? 'Domains & skills' : 'Languages & platforms'}</h2>
+          <div className="chips">
+            {list.map((t) => {
+              const on = choice.topics.includes(t)
+              return (
+                <button
+                  className="topic"
+                  key={t}
+                  aria-pressed={on}
+                  onClick={() =>
+                    setChoice({
+                      ...choice,
+                      topics: on ? choice.topics.filter((x) => x !== t) : [...choice.topics, t],
+                    })
+                  }
+                >
+                  {on ? '✓ ' : '+ '}
+                  {t}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+      <h2>
+        <label htmlFor="level">Project difficulty</label>
+      </h2>
+      <select
+        id="level"
+        value={choice.level}
+        onChange={(e) => setChoice({ ...choice, level: e.target.value })}
+      >
+        {['Beginner', 'Intermediate', 'Advanced'].map((l) => (
+          <option key={l}>{l}</option>
+        ))}
+      </select>
+      <br />
+      <button className="action" onClick={() => apply(choice)}>
+        Update briefing {arrow}
+      </button>
+    </div>
+  )
+}
+function App({ edition }: { edition: Edition }) {
+  const { sources, articles } = edition
+  const [reader, update] = useState(load),
+    { prefs, dark, saved } = reader
+  const [storageError, warn] = useState(false)
+  const [latest, setLatest] = useState(false),
+    [filter, setFilter] = useState('All topics'),
+    [count, setCount] = useState(10)
+  const [route, setRoute] = useState(location.hash)
+  const [now] = useState(Date.now)
+  const [path, slug, origin] = route.slice(1).split('|')
+  const page = path || 'Briefing',
+    back = pages.includes(origin) ? origin : 'Briefing'
+  const find = (s: Story) => encodeURIComponent(s.url) === slug
+  const selected = articles.find(find) ?? saved.find((v) => find(v.story))?.story
+  const go = (to: string, a?: Story) => {
+    const hash =
+      '#' + to + (a ? '|' + encodeURIComponent(a.url) + '|' + (pages.includes(page) ? page : back) : '')
+    if (hash === location.hash) window.scrollTo(0, 0)
+    else location.hash = hash
+  }
+  useEffect(() => {
+    const change = () => setRoute(location.hash)
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  useLayoutEffect(() => {
+    document.body.classList.toggle('dark', dark)
+    try {
+      localStorage.setItem('eyes.reader.v1', JSON.stringify(reader))
+      warn(false)
+    } catch {
+      warn(true)
+    }
+  }, [reader])
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    document.title = document.querySelector('h1')?.textContent + ' · EyesOnDev'
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    document.querySelector('main')?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [route])
+  const ordered = rank(articles, prefs, now)
+  const projects = ordered.filter((a) => a.project)
+  const lead = projects[0]
+  const successes = sources
+    .map((s) => s.success)
+    .filter((s): s is string => !!s)
+    .sort()
+  const last = successes.at(-1) || null
+  const stale = sources.some((s) => s.failed || !s.success || now - Date.parse(s.success) > 86400000)
+  const heading = (name: string, sub?: string) => (
+    <div className="split pagehead">
+      <div>
+        <div className="edition">
+          <span className="mono">{stale ? 'Refresh delayed' : 'Developer edition'}</span>
+          <button onClick={() => go('Sources')}>Last success · {checked(last)}</button>
+        </div>
+        <h1>{name}</h1>
+        {sub && <p className="sub">{sub}</p>}
+      </div>
+      {page === 'Briefing' && (
+        <button className="link" onClick={() => go('Interests')}>
+          {prefs.topics.length} interests · {prefs.level} <Icon name="settings" size={16} />
+        </button>
+      )}
+    </div>
+  )
+  function bookmark(a: Story, project = false) {
+    const item = saved.find((v) => v.story.url === a.url && v.project === project)
+    return (
+      <button
+        className="save"
+        aria-pressed={!!item}
+        aria-label={(item ? 'Unsave ' : 'Save ') + (project ? a.project!.name : label(a))}
+        onClick={() =>
+          update({
+            ...reader,
+            saved: item ? saved.filter((v) => v !== item) : [{ story: a, project }, ...saved],
+          })
+        }
+      >
+        <Icon name="bookmark" size={19} filled={!!item} />
+      </button>
+    )
+  }
+  function why(a: Story) {
+    const x = explain(a, prefs, now)
+    return (
+      <div className="note">
+        <b>Why this story?</b>
+        <br />
+        {x.matches.length ? 'Matches ' + x.matches.join(', ') + '. ' : 'No direct interest match. '}
+        {x.level ? 'The project matches your preferred difficulty. ' : ''}Published {Math.floor(x.age)}{' '}
+        days ago.
+        <details>
+          <summary>How this ranks · {x.total.toFixed(2)} points</summary>Each matching interest adds 3
+          points. Freshness starts at 2 and halves every 14 days. Matching project difficulty adds 1.
+          <br />
+          Interests {3 * x.matches.length} + freshness {x.freshness.toFixed(2)} + difficulty {x.level}.
+          The featured story is the highest ranked article with a project.
+        </details>
+      </div>
+    )
+  }
+  function credit(a: Story) {
+    return (
+      <div className="source">
+        <div className="author">
+          {a.source} Blog · {day(a.published)}
+        </div>
+        <h3>
+          <Out href={a.url}>{a.title}</Out>
+        </h3>
+        <p>{a.author}</p>
+        <div className="small">
+          {a.summary ? 'EyesOnDev paraphrase' : 'Original headline'} ·{' '}
+          <Out href={sourceTerms(a.source)}>
+            {a.source === 'Rust' ? 'MIT' : 'CC BY 4.0'} source terms
+          </Out>
+        </div>
+      </div>
+    )
+  }
+  function row(a: Story) {
+    const i = technologies.indexOf(a.source)
+    return (
+      <article className="story" key={a.url}>
+        <span className={'avatar a' + i} aria-hidden="true">
+          {['R', 'K', 'Go'][i]}
+        </span>
+        <div>
+          <div className="author">
+            <b>{a.source} Blog</b> · {day(a.published)}
+            {a.project ? ' · Project idea' : ''}
+          </div>
+          <h2>
+            <button onClick={() => go('Article', a)}>{label(a)}</button>
+          </h2>
+          {a.summary ? (
+            <p className="desc">{a.summary}</p>
+          ) : (
+            <div className="desc">
+              <Out href={a.url}>Read original</Out>
+            </div>
+          )}
+        </div>
+        <button className="link" onClick={() => go('Why', a)}>
+          Why this? <Icon name="info" size={15} />
+        </button>
+        {bookmark(a)}
+      </article>
+    )
+  }
+  function project(a: Story) {
+    const p = a.project!
+    return (
+      <article className="projectrow" key={'p' + a.url}>
+        <Art index={p.art} />
+        <div>
+          <div className="label">
+            {a.tags.slice(0, 2).join(' / ')} · {day(a.published)}
+          </div>
+          <h2>
+            <button onClick={() => go('Project', a)}>
+              {p.name} {arrow}
+            </button>
+          </h2>
+          <p>{p.pitch}</p>
+          <Meta p={p} />
+        </div>
+        {bookmark(a, true)}
+      </article>
+    )
+  }
+  function feature(a: Story) {
+    const p = a.project!
+    return (
+      <section className="feature">
+        <article className="lead">
+          <div className="split">
+            <div className="label">
+              <Icon name="layers" />
+              {a.source} Blog &nbsp;/&nbsp; {day(a.published)}
+            </div>
+            {bookmark(a)}
+          </div>
+          <div>
+            <h2 className="headline">
+              <button onClick={() => go('Article', a)}>{label(a)}</button>
+            </h2>
+            <p>{a.summary}</p>
+          </div>
+          <Art index={p.art} lead />
+          <div className="flex leadfoot">
+            <button className="action" onClick={() => go('Article', a)}>
+              Read brief {arrow}
+            </button>
+            <button className="link" onClick={() => go('Why', a)}>
+              <Icon name="info" size={16} />
+              Why this?
+            </button>
+          </div>
+        </article>
+        <article className="project">
+          <div className="label">
+            <Icon name="code" size={21} />
+            From this story
+          </div>
+          <h2>{p.name}</h2>
+          <p>{p.pitch}</p>
+          <Meta p={p} />
+          <button className="action" onClick={() => go('Project', a)}>
+            Explore project {arrow}
+          </button>
+        </article>
+      </section>
+    )
+  }
+  function briefing() {
+    const featured = lead && !latest && filter === 'All topics'
+    const list = rank(
+      articles.filter(
+        (a) => (!featured || a !== lead) && (filter === 'All topics' || a.source === filter),
+      ),
+      prefs,
+      now,
+      latest,
+    )
+    return (
+      <>
+        {heading('Your briefing')}
+        {featured && feature(lead)}
+        <section>
+          <div className="section split">
+            <h2>{featured ? 'More to read' : latest ? 'Latest articles' : 'Recommended reading'}</h2>
+            <div className="rail">
+              {['For you', 'Latest'].map((l, i) => (
+                <button
+                  key={l}
+                  className={'tab ' + (!!i === latest ? 'selected' : '')}
+                  aria-pressed={!!i === latest}
+                  onClick={() => {
+                    setLatest(!!i)
+                    setCount(10)
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+              <select
+                aria-label="Filter technology"
+                value={filter}
+                onChange={(e) => {
+                  setFilter(e.target.value)
+                  setCount(10)
+                }}
+              >
+                {['All topics', ...technologies].map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="feed">{list.slice(0, count).map(row)}</div>
+          {!list.length && <p className="empty">No articles in this selection.</p>}
+          {count < list.length && (
+            <button className="pill more" onClick={() => setCount(count + 10)}>
+              Show more · {list.length - count} remaining
+            </button>
+          )}
+        </section>
+      </>
+    )
+  }
+  function detail(a: Story) {
+    const p = a.project,
+      build = page === 'Project' && !!p
+    return (
+      <>
+        <button className="back link" onClick={() => go(back)}>
+          <Icon name="left" />
+          Back to {back.toLowerCase()}
+        </button>
+        <div className="columns">
+          <section className="reading">
+            <div className="split">
+              <div className="label">
+                {build ? 'Project plan' : a.source + ' Blog'} / {day(a.published)}
+              </div>
+              {bookmark(a, build)}
+            </div>
+            <h1>{build ? p.name : label(a)}</h1>
+            <p className="intro">{build ? p.pitch : a.summary}</p>
+            {build ? (
+              <>
+                <h2>Why now</h2>
+                <p>{p.reason}</p>
+                <h2>Implementation steps</h2>
+                <ol>
+                  {p.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                <h2>Done when</h2>
+                <p>{p.done}</p>
+                <h2>Source evidence</h2>
+                {credit(a)}
+              </>
+            ) : (
+              <>
+                {page === 'Why' && why(a)}
+                {a.impact ? (
+                  <>
+                    <h2>What changes for you</h2>
+                    <p>{a.impact}</p>
+                  </>
+                ) : (
+                  <p>Read the original announcement on the {a.source} Blog.</p>
+                )}
+                {page !== 'Why' && why(a)}
+                {credit(a)}
+              </>
+            )}
+          </section>
+          <aside>
+            {p && <Art index={p.art} />}
+            <div className="block">
+              {build ? (
+                <>
+                  <h2>Build notes</h2>
+                  <Meta p={p} />
+                  <dl>
+                    <dt>Suggested stack</dt>
+                    <dd>{p.stack}</dd>
+                    <dt>Skills</dt>
+                    <dd>{p.skills}</dd>
+                  </dl>
+                  <p className="small">
+                    Time and difficulty are estimates. EyesOnDev drafted this idea with AI assistance
+                    independently of the publisher.
+                  </p>
+                  <br />
+                  <button className="link" onClick={() => go('Article', a)}>
+                    Read the brief {arrow}
+                  </button>
+                </>
+              ) : p ? (
+                <>
+                  <div className="label">
+                    <Icon name="code" />
+                    Project idea
+                  </div>
+                  <h2>{p.name}</h2>
+                  <p>{p.pitch}</p>
+                  <button className="action" onClick={() => go('Project', a)}>
+                    Explore project {arrow}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <h2>From the source</h2>
+                  <p>
+                    This entry links directly to the publisher. Project plans appear when we can tie a
+                    build to a specific change.
+                  </p>
+                  <br />
+                  <Out href={a.url}>Open article</Out>
+                </>
+              )}
+            </div>
+          </aside>
+        </div>
+      </>
+    )
+  }
+  function contents() {
+    switch (page) {
+      case 'Briefing':
+        return briefing()
+      case 'Interests':
+        return (
+          <>
+            {heading(
+              'Your interests',
+              'Choose what to follow. Your selections change the order of stories and projects on this device.',
+            )}
+            <Profile
+              prefs={prefs}
+              apply={(v) => {
+                update({ ...reader, prefs: v })
+                setLatest(false)
+                setFilter('All topics')
+                setCount(10)
+                go('Briefing')
+              }}
+            />
+          </>
+        )
+      case 'Projects':
+        return (
+          <>
+            {heading(
+              'Project discovery',
+              'Build something from a real announcement. Ideas are ordered by your interests, the publication date and your preferred difficulty.',
+            )}
+            {projects.length ? (
+              projects.map(project)
+            ) : (
+              <p className="empty">No matched project plans in this edition.</p>
+            )}
+          </>
+        )
+      case 'Saved':
+        return (
+          <>
+            {heading('Saved', 'Your articles and projects stay in this browser.')}
+            {saved.length ? (
+              saved.map((v) => {
+                const a =
+                  articles.find((s) => s.url === v.story.url && (!v.project || s.project)) || v.story
+                return v.project ? project(a) : row(a)
+              })
+            ) : (
+              <div className="empty">Bookmark a story or project to find it here.</div>
+            )}
+          </>
+        )
+      case 'Sources':
+        return (
+          <>
+            {heading(
+              'Sources & credits',
+              'Each refresh checks the official feeds. If a source fails, its previous articles remain available.',
+            )}
+            <div className="columns">
+              <section>
+                {sources.map((s) => (
+                  <article className="source" key={s.name}>
+                    <h2>{s.name} Blog</h2>
+                    <p>
+                      {articles.filter((a) => a.source === s.name).length} articles ·{' '}
+                      {s.failed
+                        ? 'Last check failed'
+                        : !s.success
+                          ? 'Awaiting first check'
+                          : 'Last check succeeded'}
+                    </p>
+                    <p>Last successful refresh · {checked(s.success)}</p>
+                    <div className="by">
+                      <Out href={s.feed}>Official feed</Out>
+                      <Out href={sourceTerms(s.name)}>Source terms</Out>
+                    </div>
+                  </article>
+                ))}
+              </section>
+              <aside className="block">
+                <h2>About this edition</h2>
+                <p>
+                  Original headlines link to their publishers. EyesOnDev writes separate summaries and
+                  AI-assisted project plans for selected announcements. No publisher endorsement is
+                  implied.
+                </p>
+                <br />
+                <p>
+                  Go and Kubernetes blog material is credited under <Out href={cc}>CC BY 4.0</Out>. Rust
+                  Blog material uses the MIT license.
+                </p>
+                <details>
+                  <summary>Rust Blog MIT notice</summary>
+                  <p className="small">{notice}</p>
+                </details>
+              </aside>
+            </div>
+          </>
+        )
+      default:
+        return selected ? (
+          detail(selected)
+        ) : (
+          <>
+            {heading('Story unavailable')}
+            <button className="link" onClick={() => go('Briefing')}>
+              Return to briefing
+            </button>
+          </>
+        )
+    }
+  }
+  return (
+    <>
+      <button className="skip" onClick={() => document.querySelector('main')?.focus()}>
+        Skip to content
+      </button>
+      <header>
+        <div className="wrap split mast">
+          <button className="brand" onClick={() => go('Briefing')}>
+            <Logo />
+            EyesOnDev
+          </button>
+          <nav aria-label="Main" className="nav">
+            {pages.map((n) => (
+              <button key={n} aria-current={page === n ? 'page' : undefined} onClick={() => go(n)}>
+                {n}
+                {n === 'Saved' && saved.length ? ' (' + saved.length + ')' : ''}
+              </button>
+            ))}
+          </nav>
+          <div className="tools">
+            <button
+              className="save"
+              aria-label="Switch theme"
+              aria-pressed={dark}
+              onClick={() => update({ ...reader, dark: !dark })}
+            >
+              <Icon name={dark ? 'sun' : 'moon'} size={19} />
+            </button>
+            <button className="pill" onClick={() => go('Interests')}>
+              <Icon name="settings" size={16} />
+              Interests
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="wrap" tabIndex={-1}>
+        {storageError && (
+          <p className="status" role="status">
+            Browser storage unavailable. Changes will last only in this tab.
+          </p>
+        )}
+        {stale && page !== 'Sources' && (
+          <button className="link status" onClick={() => go('Sources')}>
+            Some feeds are overdue. Check source dates {arrow}
+          </button>
+        )}
+        {contents()}
+      </main>
+      <footer>
+        <div className="wrap split">
+          <span>
+            EyesOnDev · {articles.length} articles from {sources.length} official feeds
+          </span>
+          <button className="link" onClick={() => go('Sources')}>
+            Sources & credits {arrow}
+          </button>
+        </div>
+      </footer>
+    </>
+  )
+}
+const root = createRoot(document.getElementById('root')!)
+async function start() {
+  try {
+    const edition: Edition =
+      (window as Window & { edition?: Edition }).edition ??
+      (await fetch('./edition.json', { cache: 'no-cache' }).then((r) => r.json()))
+    if (!edition?.articles?.length || !edition?.sources?.length) throw Error()
+    root.render(<App edition={edition} />)
+  } catch {
+    root.render(<App edition={baseline} />)
+  }
+}
+start()

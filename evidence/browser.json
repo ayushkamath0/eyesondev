@@ -1,0 +1,255 @@
+{
+  "trials": [
+    {
+      "width": 1440,
+      "fcp": 516,
+      "lcp": 516,
+      "loaded": 133,
+      "transferred": 89407
+    },
+    {
+      "width": 1440,
+      "fcp": 152,
+      "lcp": 152,
+      "loaded": 45.700000047683716,
+      "transferred": 89107
+    },
+    {
+      "width": 1440,
+      "fcp": 240,
+      "lcp": 240,
+      "loaded": 74.5,
+      "transferred": 89107
+    },
+    {
+      "width": 1440,
+      "fcp": 228,
+      "lcp": 228,
+      "loaded": 75.60000002384186,
+      "transferred": 89107
+    },
+    {
+      "width": 1440,
+      "fcp": 152,
+      "lcp": 152,
+      "loaded": 43.800000071525574,
+      "transferred": 89107
+    },
+    {
+      "width": 390,
+      "fcp": 160,
+      "lcp": 160,
+      "loaded": 49.89999997615814,
+      "transferred": 89107
+    },
+    {
+      "width": 390,
+      "fcp": 156,
+      "lcp": 156,
+      "loaded": 46.799999952316284,
+      "transferred": 89107
+    },
+    {
+      "width": 390,
+      "fcp": 168,
+      "lcp": 168,
+      "loaded": 53.5,
+      "transferred": 89107
+    },
+    {
+      "width": 390,
+      "fcp": 164,
+      "lcp": 164,
+      "loaded": 52.800000071525574,
+      "transferred": 89107
+    },
+    {
+      "width": 390,
+      "fcp": 160,
+      "lcp": 160,
+      "loaded": 50.60000002384186,
+      "transferred": 89107
+    }
+  ],
+  "checks": [
+    {
+      "width": 1440,
+      "name": "briefing",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "project",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 22,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "saved",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 15,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "why",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "latest",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "interests",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 18,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "dark",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "projects",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 15,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "name": "sources",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "briefing",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "project",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 22,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "saved",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 15,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "why",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "latest",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "interests",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 18,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "dark",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "projects",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 15,
+      "review": [],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "name": "sources",
+      "version": "4.14.1",
+      "overflow": 0,
+      "passes": 19,
+      "review": [],
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "sizes": {
+    "assets/index-DfApzNX8.js": {
+      "bytes": 248752,
+      "gzip": 76908
+    },
+    "assets/index-JOaV8yJM.css": {
+      "bytes": 11621,
+      "gzip": 3536
+    },
+    "edition.json": {
+      "bytes": 27568,
+      "gzip": 6995
+    }
+  },
+  "browser": "159.0.8154.113",
+  "offline": true
+}
