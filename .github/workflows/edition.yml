@@ -55,5 +55,5 @@ jobs:
           cli="$RUNNER_TEMP/cli/node_modules/.bin/vercel"
           cd "$STAGED"
           url=$("$cli" deploy --prebuilt --prod --skip-domain --token "$VERCEL_TOKEN")
-          node "$GITHUB_WORKSPACE/probe.mjs" "$url"
+          VERCEL_CLI="$cli" node "$GITHUB_WORKSPACE/probe.mjs" "$url"
           "$cli" promote "$url" --token "$VERCEL_TOKEN"

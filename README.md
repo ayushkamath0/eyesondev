@@ -32,7 +32,7 @@ Six plans map to specific announcements. A rule creates a regression project whe
 | Median batch time, sequential vs concurrent | 500.4 ms vs 197.8 ms, **2.53× speedup** |
 | Cold process-pool median | 1,072.5 ms, so inline parsing is the default |
 | Competing writers at the same revision | One commit, seven stale writes skipped |
-| Candidate browser coverage | Chrome, Edge, Firefox and WebKit at 1440 and 390 CSS pixels |
+| [Hosted browser checks](evidence/hosted.json) | Chrome, Edge, Firefox and WebKit at 1440 and 390 CSS pixels |
 
 The timing experiment used 18 loopback replays with identical real feed bodies, 70 records and an imposed 120 ms wait per publisher. [Methods and raw evidence](RESULTS.md) document the original local measurements. No hosted latency or sustained capacity was measured.
 

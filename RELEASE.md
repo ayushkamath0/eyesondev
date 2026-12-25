@@ -1,5 +1,9 @@
 # Release candidate | December 24, 2026
 
+## Hosted verification
+
+The [public reader](https://eyesondev.vercel.app) served all six staged files byte-for-byte. The [hosted browser report](evidence/hosted.json) records 32 successful automated scans across Chrome, Edge, Firefox and WebKit. The production alias is public. The deployment-specific URL requires authentication. The release probe uses Vercel CLI authentication in Actions and direct requests for local checks. The protected edition was independently compared to the staged JSON. These are functional checks. The benchmark timings remain local.
+
 ## Local verification
 
 - [First ingestion](evidence/candidate-first.json) inserted 70 records. [Recheck](evidence/candidate-second.json) returned HTTP 304 for Rust and Kubernetes and unchanged Go metadata. A separate SQL query returned 70 rows and 70 distinct URLs. Fourteen Python tests and eight ranking and data tests passed.
@@ -13,7 +17,7 @@
 1. Confirm the approved GitHub destination and preserve any existing repository. Publish only this standalone tree. Keep the default branch named main. Keep repository auto-deployment disabled. Verify free account eligibility and zero paid spending before enabling anything. Stop if any provider requires billing details or a paid upgrade.
 2. Use a dedicated [Neon Free](https://neon.com/pricing) database and least-privilege role with schema creation rights in that database. Store its direct connection string as the GitHub Actions secret NEON_DATABASE_URL with [sslmode=verify-full](https://neon.com/docs/connect/connect-securely). The workflow supplies trusted CA roots. No database credentials belong in Vercel or client variables.
 3. Review [GitHub Actions usage](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The [workflow](.github/workflows/edition.yml) runs on manual dispatch or at 00:17, 06:17, 12:17 and 18:17 UTC, subject to runner delays. ENABLE_REFRESH and ENABLE_PUBLISH default off. First set only ENABLE_REFRESH to yes and run a manual check. Confirm the next scheduled execution, three source statuses, idempotency and quota usage. No refresh happens on reader traffic.
-4. Select [Vercel Hobby](https://vercel.com/docs/plans/hobby) for personal noncommercial use. Store VERCEL_TOKEN, VERCEL_PROJECT_ID and VERCEL_ORG_ID as Actions secrets. Set VERCEL_CLI_VERSION to an exact reviewed CLI version. Test access to the unaliased deployment URL and compare bytes before promotion. Authentication challenges, redirects or host rewriting will stop the check. Keep protection in place and resolve access before enabling unattended publishing.
+4. Select [Vercel Hobby](https://vercel.com/docs/plans/hobby) for personal noncommercial use. Store VERCEL_TOKEN, VERCEL_PROJECT_ID and VERCEL_ORG_ID as Actions secrets. Set VERCEL_CLI_VERSION to an exact reviewed CLI version. Test access to the unaliased deployment URL and compare bytes before promotion. The CLI uses a project-level automation secret for protected requests. Unresolved authentication challenges, redirects or host rewriting stop the check. Keep protection in place and resolve access before enabling unattended publishing.
 5. After explicit production approval, enable ENABLE_PUBLISH=yes. The job uses [prebuilt deployment with automatic aliasing disabled](https://vercel.com/docs/cli/deploy), probes the staged URL and promotes only after success. Confirm the public homepage, source freshness, security headers, phone layout and navigation. Record the last working deployment ID and verify [Instant Rollback](https://vercel.com/docs/instant-rollback) to the previous eligible production deployment. Establish a second successful deployment before relying on provider rollback.
 
 ## Operating limits
