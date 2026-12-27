@@ -1,0 +1,62 @@
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import snapshot from '../baseline.json' with { type: 'json' }
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4188, strictPort: true } })
+const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'chrome' } : {})
+try {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(11000)
+  const edition = structuredClone(snapshot)
+  for (const source of edition.sources) source.checked = source.success = new Date().toISOString()
+  let mode = 'valid'
+  await page.route('**/edition.json', async (route) => {
+    if (mode === 'slow') {
+      await new Promise((r) => setTimeout(r, 8500))
+      return route.abort().catch(() => {})
+    }
+    if (mode === 'offline') return route.abort()
+    return route.fulfill({ json: edition })
+  })
+  await page.goto('http://127.0.0.1:4188')
+  await page.locator('.feature').waitFor()
+  assert.equal(await page.getByText(/Bundled snapshot/).count(), 0)
+  await page.getByText('Explore project', { exact: false }).first().click()
+  const title = await page.locator('h1').innerText()
+  await page.locator('.reading .save').click()
+  await page.locator('.reading [aria-label^="Unsave"]').waitFor()
+  const article = edition.articles.find((a) => a.project?.name === title)
+  assert.ok(article)
+  delete article.project
+  await page.goto('http://127.0.0.1:4188/#Saved')
+  await page.reload()
+  await page.locator('.projectrow h2 button').click()
+  await page.locator('h1').waitFor()
+  assert.equal(await page.locator('h1').innerText(), title)
+  await page.getByText(/Saved snapshot/).waitFor()
+  await page.getByText('Implementation steps').waitFor()
+  await page.locator('.reading .save').click()
+  await page.getByRole('button', { name: 'Saved', exact: true }).first().click()
+  await page.locator('.empty').waitFor()
+  await page.getByRole('button', {name: 'Sources', exact: true}).click()
+  await page.getByText('Last check succeeded').first().waitFor()
+  edition.sources[0].failed = true
+  await page.reload()
+  await page
+    .getByText(/Partial sources/)
+    .first()
+    .waitFor()
+  for (mode of ['invalid', 'offline', 'slow']) {
+    edition.articles[0].url = 'javascript:void(0)'
+    await page.reload()
+    await page
+      .getByText(/Bundled snapshot/)
+      .first()
+      .waitFor()
+    console.log(mode, 'fallback passed')
+  }
+} finally {
+  await browser.close()
+  await server.close()
+}

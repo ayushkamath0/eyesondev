@@ -1,6 +1,10 @@
 # EyesOnDev
 
-**[Open the live briefing](https://eyesondev.vercel.app)** ? [Explore projects](https://eyesondev.vercel.app/#Projects)
+**[Open the live briefing](https://eyesondev.vercel.app)** · [Explore projects](https://eyesondev.vercel.app/#Projects)
+
+[![Review](https://github.com/ayushkamath0/eyesondev/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushkamath0/eyesondev/actions/workflows/ci.yml)
+
+My individual coursework became a Python, PostgreSQL and React reader. Start with **Explore project**, save the plan and check **Sources**. A failed validation or five-second deadline selects the bundled snapshot. The **2.53×** median ingestion speedup applies only to a controlled local replay.
 
 **Turn an official developer announcement into a project you can test.**
 

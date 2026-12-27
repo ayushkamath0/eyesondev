@@ -41,6 +41,7 @@ try {
         await p.keyboard.press('Enter')
         assert.equal(await p.evaluate(() => document.activeElement.tagName), 'MAIN')
         await check('briefing')
+        if (name==='chrome' && process.env.EYES_REVIEW) await p.screenshot({path:'../evidence/eyes-'+width+'.png'})
         await click('Explore project')
         await p.getByText('Done when').waitFor()
         await p.locator('.reading .save').click()

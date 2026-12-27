@@ -1,3 +1,4 @@
+import { loadEdition } from './edition.ts'
 import baseline from '../snapshot.json'
 import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -124,7 +125,7 @@ function Profile({ prefs, apply }: { prefs: Preferences; apply: (v: Preferences)
     </div>
   )
 }
-function App({ edition }: { edition: Edition }) {
+function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean }) {
   const { sources, articles } = edition
   const [reader, update] = useState(load),
     { prefs, dark, saved } = reader
@@ -138,7 +139,18 @@ function App({ edition }: { edition: Edition }) {
   const page = path || 'Briefing',
     back = pages.includes(origin) ? origin : 'Briefing'
   const find = (s: Story) => encodeURIComponent(s.url) === slug
-  const selected = articles.find(find) ?? saved.find((v) => find(v.story))?.story
+  const current = articles.find(find)
+  const archived =
+    page === 'Project' && !current?.project
+      ? saved.find((v) => v.project && v.story.project && find(v.story))?.story
+      : undefined
+  const selected =
+    archived ??
+    (page === 'Project'
+      ? current?.project
+        ? current
+        : undefined
+      : (current ?? saved.find((v) => find(v.story))?.story))
   const go = (to: string, a?: Story) => {
     const hash =
       '#' + to + (a ? '|' + encodeURIComponent(a.url) + '|' + (pages.includes(page) ? page : back) : '')
@@ -177,12 +189,22 @@ function App({ edition }: { edition: Edition }) {
     .filter((s): s is string => !!s)
     .sort()
   const last = successes.at(-1) || null
-  const stale = sources.some((s) => s.failed || !s.success || now - Date.parse(s.success) > 86400000)
+  const partial =
+    sources.length < technologies.length || sources.some((s) => s.failed || !s.success || !s.checked)
+  const stale = sources.some((s) => s.success && now - Date.parse(s.success) > 86400000)
   const heading = (name: string, sub?: string) => (
     <div className="split pagehead">
       <div>
         <div className="edition">
-          <span className="mono">{stale ? 'Refresh delayed' : 'Developer edition'}</span>
+          <span className="mono">
+            {bundled
+              ? 'Bundled snapshot'
+              : partial
+                ? 'Partial sources'
+                : stale
+                  ? 'Refresh delayed'
+                  : 'Developer edition'}
+          </span>
           <button onClick={() => go('Sources')}>Last success · {checked(last)}</button>
         </div>
         <h1>{name}</h1>
@@ -411,6 +433,12 @@ function App({ edition }: { edition: Edition }) {
           <Icon name="left" />
           Back to {back.toLowerCase()}
         </button>
+        {archived && (
+          <p className="status">
+            Saved snapshot from this browser · {a.source} · Original article published {day(a.published)}
+            . This project is absent from the current edition.
+          </p>
+        )}
         <div className="columns">
           <section className="reading">
             <div className="split">
@@ -652,6 +680,16 @@ function App({ edition }: { edition: Edition }) {
         </div>
       </header>
       <main className="wrap" tabIndex={-1}>
+        {bundled && (
+          <p role="status" className="status">
+            Bundled snapshot · The requested edition could not be loaded or validated.
+          </p>
+        )}
+        {partial && (
+          <p role="status" className="status">
+            Partial sources · Some publishers are missing or showing earlier articles.
+          </p>
+        )}
         {storageError && (
           <p className="status" role="status">
             Browser storage unavailable. Changes will last only in this tab.
@@ -659,7 +697,7 @@ function App({ edition }: { edition: Edition }) {
         )}
         {stale && page !== 'Sources' && (
           <button className="link status" onClick={() => go('Sources')}>
-            Some feeds are overdue. Check source dates {arrow}
+            Stale data · Some feeds are overdue. Check source dates {arrow}
           </button>
         )}
         {contents()}
@@ -680,13 +718,10 @@ function App({ edition }: { edition: Edition }) {
 const root = createRoot(document.getElementById('root')!)
 async function start() {
   try {
-    const edition: Edition =
-      (window as Window & { edition?: Edition }).edition ??
-      (await fetch('./edition.json', { cache: 'no-cache' }).then((r) => r.json()))
-    if (!edition?.articles?.length || !edition?.sources?.length) throw Error()
+    const edition = await loadEdition((window as Window & { edition?: Edition }).edition)
     root.render(<App edition={edition} />)
   } catch {
-    root.render(<App edition={baseline} />)
+    root.render(<App bundled edition={baseline} />)
   }
 }
 start()
