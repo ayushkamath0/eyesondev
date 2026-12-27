@@ -41,6 +41,19 @@ try {
   await page.locator('.empty').waitFor()
   await page.getByRole('button', {name: 'Sources', exact: true}).click()
   await page.getByText('Last check succeeded').first().waitFor()
+  edition.sources[0].success = '2020-01-01T00:00:00Z'
+  await page.goto('http://127.0.0.1:4188/#Briefing')
+  await page.reload()
+  await page.getByText(/Stale data/).waitFor()
+  await page.getByRole('button',{name:'AI & ML',exact:true}).click()
+  assert.equal(await page.getByLabel('Filter category').inputValue(),'AI & ML')
+  await page.getByLabel('Filter publisher').selectOption('Hugging Face')
+  assert.ok(await page.locator('.story').count())
+  assert.ok((await page.locator('.story .author b').allTextContents()).every(v=>v==='Hugging Face'))
+  await page.getByLabel('Filter category').selectOption('Web & Backend')
+  assert.equal(await page.getByLabel('Filter publisher').inputValue(), 'All publishers')
+  await page.getByLabel('Filter publisher').selectOption('React')
+  await page.locator('.story .author b').filter({hasText:'React'}).first().waitFor()
   edition.sources[0].failed = true
   await page.reload()
   await page

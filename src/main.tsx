@@ -1,9 +1,12 @@
-import { loadEdition } from './edition.ts'
+import { publishers, names, categories, publisherLabel } from './publishers.ts'
+import { loadEdition, validStory } from './edition.ts'
 import baseline from '../snapshot.json'
 import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Art, Icon, Logo } from './icons'
 import {
+  briefingOrder,
+  editorialWeight,
   defaults,
   rank,
   explain,
@@ -16,7 +19,6 @@ import notice from '../public/rust-license.txt?raw'
 import './style.css'
 
 const pages = ['Briefing', 'Projects', 'Saved', 'Sources']
-const technologies = ['Rust', 'Kubernetes', 'Go']
 const cc = 'https://creativecommons.org/licenses/by/4.0/'
 const label = (s: Story) => s.headline || s.title
 const day = (date: string) =>
@@ -37,18 +39,18 @@ const checked = (date: string | null) =>
       })
     : 'Awaiting first refresh'
 const arrow = <Icon name="right" />
-const sourceTerms = (source: string) =>
-  source === 'Rust'
-    ? 'https://github.com/rust-lang/blog.rust-lang.org/blob/main/LICENSE-MIT'
-    : source === 'Go'
-      ? 'https://go.dev/copyright'
-      : 'https://github.com/kubernetes/website/blob/main/LICENSE'
 type Saved = { story: Story; project: boolean }
 type Reader = { prefs: Preferences; dark: boolean; saved: Saved[] }
 function load(): Reader {
   try {
     const stored = JSON.parse(localStorage.getItem('eyes.reader.v1') || 'null')
-    if (stored?.prefs?.topics instanceof Array && Array.isArray(stored.saved)) return stored
+    if (stored?.prefs?.topics instanceof Array && Array.isArray(stored.saved))
+      return {
+        ...stored,
+        saved: stored.saved.filter(
+          (v: Saved) => validStory(v?.story) && (!v.project || v.story.project),
+        ),
+      }
   } catch {}
   return { prefs: defaults, dark: matchMedia('(prefers-color-scheme: dark)').matches, saved: [] }
 }
@@ -78,11 +80,12 @@ function Profile({ prefs, apply }: { prefs: Preferences; apply: (v: Preferences)
   return (
     <div className="pref">
       {[
-        technologies,
+        categories,
+        names,
         ['Backend', 'APIs', 'Data', 'Testing', 'Tooling', 'Infrastructure', 'Platform'],
       ].map((list, i) => (
         <section key={i}>
-          <h2>{i ? 'Domains & skills' : 'Languages & platforms'}</h2>
+          <h2>{['Categories', 'Publishers', 'Domains & skills'][i]}</h2>
           <div className="chips">
             {list.map((t) => {
               const on = choice.topics.includes(t)
@@ -131,7 +134,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     { prefs, dark, saved } = reader
   const [storageError, warn] = useState(false)
   const [latest, setLatest] = useState(false),
-    [filter, setFilter] = useState('All topics'),
+    [filter, setFilter] = useState('All publishers'),
+    [category, setCategory] = useState('All categories'),
     [count, setCount] = useState(10)
   const [route, setRoute] = useState(location.hash)
   const [now] = useState(Date.now)
@@ -153,7 +157,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       : (current ?? saved.find((v) => find(v.story))?.story))
   const go = (to: string, a?: Story) => {
     const hash =
-      '#' + to + (a ? '|' + encodeURIComponent(a.url) + '|' + (pages.includes(page) ? page : back) : '')
+      '#' +
+      to +
+      (a ? '|' + encodeURIComponent(a.url) + '|' + (pages.includes(page) ? page : back) : '')
     if (hash === location.hash) window.scrollTo(0, 0)
     else location.hash = hash
   }
@@ -190,7 +196,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     .sort()
   const last = successes.at(-1) || null
   const partial =
-    sources.length < technologies.length || sources.some((s) => s.failed || !s.success || !s.checked)
+    sources.length < names.length || sources.some((s) => s.failed || !s.success || !s.checked)
   const stale = sources.some((s) => s.success && now - Date.parse(s.success) > 86400000)
   const heading = (name: string, sub?: string) => (
     <div className="split pagehead">
@@ -242,14 +248,17 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         <b>Why this story?</b>
         <br />
         {x.matches.length ? 'Matches ' + x.matches.join(', ') + '. ' : 'No direct interest match. '}
-        {x.level ? 'The project matches your preferred difficulty. ' : ''}Published {Math.floor(x.age)}{' '}
-        days ago.
+        {x.level ? 'The project matches your preferred difficulty. ' : ''}Published{' '}
+        {Math.floor(x.age)} days ago.
         <details>
-          <summary>How this ranks · {x.total.toFixed(2)} points</summary>Each matching interest adds 3
-          points. Freshness starts at 2 and halves every 14 days. Matching project difficulty adds 1.
+          <summary>Preference score · {x.total.toFixed(2)} points</summary>Each matching interest
+          adds 3 points. Freshness starts at 2 and halves every 14 days. Matching project difficulty
+          adds 1.
           <br />
-          Interests {3 * x.matches.length} + freshness {x.freshness.toFixed(2)} + difficulty {x.level}.
-          The featured story is the highest ranked article with a project.
+          Interests {3 * x.matches.length} + freshness {x.freshness.toFixed(2)} + difficulty{' '}
+          {x.level}. The featured story has the highest preference score among project plans. For
+          you adds {editorialWeight(a)} editorial points for this headline and shows one story per
+          publisher per round. Latest uses publication date only.
         </details>
       </div>
     )
@@ -258,7 +267,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     return (
       <div className="source">
         <div className="author">
-          {a.source} Blog · {day(a.published)}
+          {publisherLabel(a.source)} · {day(a.published)}
         </div>
         <h3>
           <Out href={a.url}>{a.title}</Out>
@@ -266,23 +275,23 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         <p>{a.author}</p>
         <div className="small">
           {a.summary ? 'EyesOnDev paraphrase' : 'Original headline'} ·{' '}
-          <Out href={sourceTerms(a.source)}>
-            {a.source === 'Rust' ? 'MIT' : 'CC BY 4.0'} source terms
+          <Out href={publishers[a.source].terms}>
+            {publishers[a.source].license ?? 'Publisher'} terms
           </Out>
         </div>
       </div>
     )
   }
   function row(a: Story) {
-    const i = technologies.indexOf(a.source)
+    const i = names.indexOf(a.source) % 3
     return (
       <article className="story" key={a.url}>
         <span className={'avatar a' + i} aria-hidden="true">
-          {['R', 'K', 'Go'][i]}
+          {publishers[a.source].mark}
         </span>
         <div>
           <div className="author">
-            <b>{a.source} Blog</b> · {day(a.published)}
+            <b>{publisherLabel(a.source)}</b> · {day(a.published)}
             {a.project ? ' · Project idea' : ''}
           </div>
           <h2>
@@ -332,7 +341,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           <div className="split">
             <div className="label">
               <Icon name="layers" />
-              {a.source} Blog &nbsp;/&nbsp; {day(a.published)}
+              {publisherLabel(a.source)} &nbsp;/&nbsp; {day(a.published)}
             </div>
             {bookmark(a)}
           </div>
@@ -369,14 +378,23 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     )
   }
   function briefing() {
-    const featured = lead && !latest && filter === 'All topics'
-    const list = rank(
+    function selectCategory(value: string) {
+      setCategory(value)
+      setFilter('All publishers')
+      setCount(10)
+    }
+    const featured = lead && !latest && filter === 'All publishers' && category === 'All categories'
+    const list = briefingOrder(
       articles.filter(
-        (a) => (!featured || a !== lead) && (filter === 'All topics' || a.source === filter),
+        (a) =>
+          (!featured || a !== lead) &&
+          (filter === 'All publishers' || a.source === filter) &&
+          (category === 'All categories' || publishers[a.source].category === category),
       ),
       prefs,
       now,
       latest,
+      featured ? lead : undefined,
     )
     return (
       <>
@@ -384,7 +402,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         {featured && feature(lead)}
         <section>
           <div className="section split">
-            <h2>{featured ? 'More to read' : latest ? 'Latest articles' : 'Recommended reading'}</h2>
+            <h2>
+              {featured ? 'More to read' : latest ? 'Latest articles' : 'Recommended reading'}
+            </h2>
             <div className="rail">
               {['For you', 'Latest'].map((l, i) => (
                 <button
@@ -399,15 +419,38 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                   {l}
                 </button>
               ))}
+              <button
+                className="link quick-filter"
+                aria-pressed={category === 'AI & ML'}
+                onClick={() =>
+                  selectCategory(category === 'AI & ML' ? 'All categories' : 'AI & ML')
+                }
+              >
+                {category === 'AI & ML' ? 'Clear AI filter' : 'AI & ML'}
+              </button>
               <select
-                aria-label="Filter technology"
+                aria-label="Filter category"
+                value={category}
+                onChange={(e) => selectCategory(e.target.value)}
+              >
+                {['All categories', ...categories].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Filter publisher"
                 value={filter}
                 onChange={(e) => {
                   setFilter(e.target.value)
                   setCount(10)
                 }}
               >
-                {['All topics', ...technologies].map((t) => (
+                {[
+                  'All publishers',
+                  ...names.filter(
+                    (n) => category === 'All categories' || publishers[n].category === category,
+                  ),
+                ].map((t) => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
@@ -435,15 +478,15 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         </button>
         {archived && (
           <p className="status">
-            Saved snapshot from this browser · {a.source} · Original article published {day(a.published)}
-            . This project is absent from the current edition.
+            Saved snapshot from this browser · {a.source} · Original article published{' '}
+            {day(a.published)}. This project is absent from the current edition.
           </p>
         )}
         <div className="columns">
           <section className="reading">
             <div className="split">
               <div className="label">
-                {build ? 'Project plan' : a.source + ' Blog'} / {day(a.published)}
+                {build ? 'Project plan' : publisherLabel(a.source)} / {day(a.published)}
               </div>
               {bookmark(a, build)}
             </div>
@@ -473,7 +516,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                     <p>{a.impact}</p>
                   </>
                 ) : (
-                  <p>Read the original announcement on the {a.source} Blog.</p>
+                  <p>Read the original announcement from {publisherLabel(a.source)}.</p>
                 )}
                 {page !== 'Why' && why(a)}
                 {credit(a)}
@@ -494,8 +537,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                     <dd>{p.skills}</dd>
                   </dl>
                   <p className="small">
-                    Time and difficulty are estimates. EyesOnDev drafted this idea with AI assistance
-                    independently of the publisher.
+                    Time and difficulty are estimates. EyesOnDev drafted this idea with AI
+                    assistance independently of the publisher.
                   </p>
                   <br />
                   <button className="link" onClick={() => go('Article', a)}>
@@ -518,8 +561,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 <>
                   <h2>From the source</h2>
                   <p>
-                    This entry links directly to the publisher. Project plans appear when we can tie a
-                    build to a specific change.
+                    This entry links directly to the publisher. Project plans appear when we can tie
+                    a build to a specific change.
                   </p>
                   <br />
                   <Out href={a.url}>Open article</Out>
@@ -547,7 +590,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               apply={(v) => {
                 update({ ...reader, prefs: v })
                 setLatest(false)
-                setFilter('All topics')
+                setFilter('All publishers')
+                setCategory('All categories')
                 setCount(10)
                 go('Briefing')
               }}
@@ -575,7 +619,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             {saved.length ? (
               saved.map((v) => {
                 const a =
-                  articles.find((s) => s.url === v.story.url && (!v.project || s.project)) || v.story
+                  articles.find((s) => s.url === v.story.url && (!v.project || s.project)) ||
+                  v.story
                 return v.project ? project(a) : row(a)
               })
             ) : (
@@ -594,8 +639,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               <section>
                 {sources.map((s) => (
                   <article className="source" key={s.name}>
-                    <h2>{s.name} Blog</h2>
+                    <h2>{publisherLabel(s.name)}</h2>
                     <p>
+                      {publishers[s.name].category} ·{' '}
                       {articles.filter((a) => a.source === s.name).length} articles ·{' '}
                       {s.failed
                         ? 'Last check failed'
@@ -606,7 +652,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                     <p>Last successful refresh · {checked(s.success)}</p>
                     <div className="by">
                       <Out href={s.feed}>Official feed</Out>
-                      <Out href={sourceTerms(s.name)}>Source terms</Out>
+                      <Out href={publishers[s.name].terms}>Source terms</Out>
                     </div>
                   </article>
                 ))}
@@ -614,14 +660,14 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               <aside className="block">
                 <h2>About this edition</h2>
                 <p>
-                  Original headlines link to their publishers. EyesOnDev writes separate summaries and
-                  AI-assisted project plans for selected announcements. No publisher endorsement is
-                  implied.
+                  Original headlines link to their publishers. EyesOnDev writes separate summaries
+                  and AI-assisted project plans for selected announcements. No publisher endorsement
+                  is implied.
                 </p>
                 <br />
                 <p>
-                  Go and Kubernetes blog material is credited under <Out href={cc}>CC BY 4.0</Out>. Rust
-                  Blog material uses the MIT license.
+                  Go and Kubernetes blog material is credited under <Out href={cc}>CC BY 4.0</Out>.
+                  Rust Blog material uses the MIT license. Other publishers retain their own terms.
                 </p>
                 <details>
                   <summary>Rust Blog MIT notice</summary>
@@ -705,7 +751,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       <footer>
         <div className="wrap split">
           <span>
-            EyesOnDev · {articles.length} articles from {sources.length} official feeds
+            EyesOnDev · {articles.length} articles from{' '}
+            {new Set(articles.map((a) => a.source)).size} official feeds
           </span>
           <button className="link" onClick={() => go('Sources')}>
             Sources & credits {arrow}

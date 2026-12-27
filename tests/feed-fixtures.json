@@ -1,0 +1,72 @@
+{
+  "Rust": {
+    "xml": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><title>Announcing Rust 1.101.0</title><link rel=\"alternate\" href=\"https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/\" /><published>2026-12-24T00:00:00+00:00</published><updated>2026-12-24T00:00:00+00:00</updated></entry></feed>",
+    "url": "https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/",
+    "published": "2026-12-24T00:00:00+00:00"
+  },
+  "Go": {
+    "xml": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><title>Go, 256-bit ECC, and Post-Quantum Cryptography</title><link rel=\"alternate\" href=\"https://go.dev/blog/go-256ecc-pqc\" /><published>2026-12-17T00:00:00+00:00</published><updated>2026-12-17T00:00:00+00:00</updated></entry></feed>",
+    "url": "https://go.dev/blog/go-256ecc-pqc",
+    "published": "2026-12-17T00:00:00+00:00"
+  },
+  "Kubernetes": {
+    "xml": "<rss><channel><item><title>Kubernetes v1.38: Per-Pod PID Limits in Alpha</title><link>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</link><pubDate>Wed, 23 Dec 2026 10:30:00 -0800</pubDate></item></channel></rss>",
+    "url": "https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/",
+    "published": "2026-12-23T18:30:00+00:00"
+  },
+  "OpenAI": {
+    "xml": "<rss><channel><item><title>Animating worlds</title><link>https://openai.com/index/animating-worlds</link><pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate></item></channel></rss>",
+    "url": "https://openai.com/index/animating-worlds",
+    "published": "2026-12-23T00:00:00+00:00"
+  },
+  "Hugging Face": {
+    "xml": "<rss><channel><item><title>Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters</title><pubDate>Mon, 21 Dec 2026 18:12:39 GMT</pubDate><link>https://huggingface.co/blog/LiquidAI/lfm3-dflash2</link></item></channel></rss>",
+    "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+    "published": "2026-12-21T18:12:39+00:00"
+  },
+  "Google DeepMind": {
+    "xml": "<rss><channel><item><title>Dedicated cryptanalysis safeguards for Gemini</title><link>https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/</link><pubDate>Sun, 27 Dec 2026 14:50:31 +0000</pubDate></item></channel></rss>",
+    "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+    "published": "2026-12-27T14:50:31+00:00"
+  },
+  "Anthropic Claude Code": {
+    "xml": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><updated>2026-12-24T03:55:01Z</updated><link rel=\"alternate\" href=\"https://github.com/anthropics/claude-code/releases/tag/v2.1.358\" /><title>v2.1.358</title></entry></feed>",
+    "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+    "published": "2026-12-24T03:55:01+00:00"
+  },
+  "Python Insider": {
+    "xml": "<rss><channel><item><title>Modernising speed.python.org</title><link>https://blog.python.org/2026/12/spe-refresh/</link><pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate></item></channel></rss>",
+    "url": "https://blog.python.org/2026/12/spe-refresh/",
+    "published": "2026-12-27T00:00:00+00:00"
+  },
+  "TypeScript": {
+    "xml": "<rss><channel><item><title>Announcing TypeScript 7.1</title><link>https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/</link><pubDate>Thu, 17 Dec 2026 21:19:39 +0000</pubDate></item></channel></rss>",
+    "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/",
+    "published": "2026-12-17T21:19:39+00:00"
+  },
+  "React": {
+    "xml": "<rss><channel><item><title>React 19.3</title><link>https://react.dev/blog/2026/09/09/react-19-3</link><pubDate>Wed, 09 Sep 2026 00:00:00 GMT</pubDate></item></channel></rss>",
+    "url": "https://react.dev/blog/2026/09/09/react-19-3",
+    "published": "2026-09-09T00:00:00+00:00"
+  },
+  "Next.js": {
+    "xml": "<rss><channel><item><title>Deprecating webpack support as Next.js moves to Turbopack</title><link>https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack</link><pubDate>Wed, 16 Dec 2026 18:00:00 GMT</pubDate></item></channel></rss>",
+    "url": "https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack",
+    "published": "2026-12-16T18:00:00+00:00"
+  },
+  "Node.js": {
+    "xml": "<rss><channel><item><title>Node.js 27.0.0-alpha.0.5.0 (Alpha)</title><link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.5.0</link><pubDate>Wed, 23 Dec 2026 16:19:39 GMT</pubDate></item></channel></rss>",
+    "url": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.5.0",
+    "published": "2026-12-23T16:19:39+00:00"
+  },
+  "PostgreSQL": {
+    "xml": "<rss><channel><item><title>Pgpool-II 4.8.0 released.\n</title><link>https://www.postgresql.org/about/news/pgpool-ii-480-released-3503/</link><pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate></item></channel></rss>",
+    "url": "https://www.postgresql.org/about/news/pgpool-ii-480-released-3503/",
+    "published": "2026-12-23T00:00:00+00:00"
+  },
+  "GitHub Changelog": {
+    "xml": "<rss><channel><item><title>Secret scanning adds Anthropic and Baseten detectors</title><link>https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/</link><pubDate>Sat, 26 Dec 2026 20:43:11 +0000</pubDate></item></channel></rss>",
+    "url": "https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/",
+    "published": "2026-12-26T20:43:11+00:00"
+  }
+}

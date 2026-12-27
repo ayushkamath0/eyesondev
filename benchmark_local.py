@@ -11,6 +11,7 @@ from threading import Thread
 import time
 
 import httpx
+from urllib.parse import unquote
 from feeds import SOURCES
 from refresh import ingest
 from test_pipeline import isolated
@@ -29,7 +30,7 @@ async def benchmark():
 
     class Replay(BaseHTTPRequestHandler):
         def do_GET(self):
-            body = bodies[self.path[1:]]
+            body = bodies[unquote(self.path[1:])]
             time.sleep(DELAY)
             self.send_response(200)
             self.send_header('Content-Type', 'application/xml')

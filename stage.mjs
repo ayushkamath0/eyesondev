@@ -1,3 +1,5 @@
+import { validEdition } from './src/edition.ts'
+import { names } from './src/publishers.ts'
 // Create a clean Vercel Build Output API folder using only public assets.
 import {
   readFileSync,
@@ -50,19 +52,14 @@ for (const asset of readdirSync('dist/assets')) {
   files.push('assets/' + asset)
 }
 const edition = JSON.parse(readFileSync('dist/edition.json', 'utf8'))
-assert.ok(edition.sources.length === 3 && edition.articles.length > 0 && edition.articles.length <= 180)
-const hosts = { Rust: 'blog.rust-lang.org', Go: 'go.dev', Kubernetes: 'kubernetes.io' }
-assert.ok(edition.articles.some((a) => a.project))
+assert.ok(validEdition(edition))
+assert.equal(edition.sources.length, names.length)
 assert.ok(Buffer.byteLength(JSON.stringify(edition)) < 512000)
-for (const [name, host] of Object.entries(hosts)) {
-  const state = edition.sources.find((s) => s.name === name)
-  assert.ok(state?.success && new URL(state.feed).origin === 'https://' + host)
-  assert.ok(edition.articles.some((a) => a.source === name))
-}
-for (const item of edition.articles) {
-  const url = new URL(item.url)
-  assert.equal(url.origin, 'https://' + hosts[item.source])
-  assert.ok(!url.username && !url.password)
+// A first-run outage has no articles to carry forward. Keep its status visible.
+for (const state of edition.sources) {
+  const hasRows = edition.articles.some((a) => a.source === state.name)
+  assert.ok(state.failed || (state.checked && state.success && hasRows))
+  assert.ok(!hasRows || state.success)
 }
 for (const file of files) {
   const src = join('dist', file)

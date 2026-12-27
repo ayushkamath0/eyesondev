@@ -1,0 +1,123 @@
+{
+  "Rust": {
+    "feed": "https://blog.rust-lang.org/feed.xml",
+    "category": "Languages",
+    "prefix": "https://blog.rust-lang.org/",
+    "terms": "https://github.com/rust-lang/blog.rust-lang.org/blob/main/LICENSE-MIT",
+    "mark": "R",
+    "label": "Rust Blog",
+    "license": "MIT",
+    "slash": true,
+    "path": "(?:[0-9]{4}/[0-9]{2}/[0-9]{2}/)?[a-zA-Z0-9_~-][a-zA-Z0-9._~-]*"
+  },
+  "Go": {
+    "feed": "https://go.dev/blog/feed.atom",
+    "category": "Languages",
+    "prefix": "https://go.dev/blog/",
+    "terms": "https://go.dev/copyright",
+    "mark": "Go",
+    "label": "Go Blog",
+    "license": "CC BY 4.0"
+  },
+  "Kubernetes": {
+    "feed": "https://kubernetes.io/feed.xml",
+    "category": "Infrastructure & Tools",
+    "prefix": "https://kubernetes.io/blog/",
+    "terms": "https://github.com/kubernetes/website/blob/main/LICENSE",
+    "mark": "K",
+    "label": "Kubernetes Blog",
+    "license": "CC BY 4.0",
+    "slash": true,
+    "limit": 50
+  },
+  "OpenAI": {
+    "feed": "https://openai.com/news/rss.xml",
+    "category": "AI & ML",
+    "prefix": "https://openai.com/index/",
+    "terms": "https://openai.com/policies/terms-of-use/",
+    "mark": "O"
+  },
+  "Hugging Face": {
+    "feed": "https://huggingface.co/blog/feed.xml",
+    "category": "AI & ML",
+    "prefix": "https://huggingface.co/blog/",
+    "terms": "https://huggingface.co/terms-of-service",
+    "mark": "HF"
+  },
+  "Google DeepMind": {
+    "feed": "https://deepmind.google/blog/rss.xml",
+    "category": "AI & ML",
+    "prefix": "https://deepmind.google/blog/",
+    "terms": "https://policies.google.com/terms",
+    "mark": "D",
+    "slash": true
+  },
+  "Anthropic Claude Code": {
+    "feed": "https://github.com/anthropics/claude-code/releases.atom",
+    "category": "AI & ML",
+    "prefix": "https://github.com/anthropics/claude-code/releases/tag/",
+    "terms": "https://github.com/anthropics/claude-code/blob/main/LICENSE.md",
+    "mark": "C",
+    "path": "v[0-9]+(?:\\.[0-9]+)+(?:-[a-zA-Z0-9.-]+)?"
+  },
+  "Python Insider": {
+    "feed": "https://blog.python.org/feeds/posts/default?alt=rss",
+    "category": "Languages",
+    "prefix": "https://blog.python.org/",
+    "terms": "https://www.python.org/about/legal/",
+    "mark": "Py",
+    "slash": true,
+    "path": "[0-9]{4}/[0-9]{2}/[a-zA-Z0-9_-]+(?:\\.html)?"
+  },
+  "TypeScript": {
+    "feed": "https://devblogs.microsoft.com/typescript/feed/",
+    "category": "Languages",
+    "prefix": "https://devblogs.microsoft.com/typescript/",
+    "terms": "https://www.microsoft.com/en-us/legal/terms-of-use",
+    "mark": "TS",
+    "slash": true
+  },
+  "React": {
+    "feed": "https://react.dev/rss.xml",
+    "category": "Web & Backend",
+    "prefix": "https://react.dev/blog/",
+    "terms": "https://github.com/reactjs/react.dev/blob/main/LICENSE-DOCS.md",
+    "mark": "R"
+  },
+  "Next.js": {
+    "feed": "https://nextjs.org/feed.xml",
+    "category": "Web & Backend",
+    "prefix": "https://nextjs.org/blog/",
+    "terms": "https://vercel.com/legal/terms",
+    "mark": "N"
+  },
+  "Node.js": {
+    "feed": "https://nodejs.org/en/feed/blog.xml",
+    "category": "Web & Backend",
+    "prefix": "https://nodejs.org/en/blog/",
+    "terms": "https://github.com/nodejs/nodejs.org/blob/main/LICENSE",
+    "mark": "JS"
+  },
+  "PostgreSQL": {
+    "feed": "https://www.postgresql.org/news.rss",
+    "category": "Data & Databases",
+    "prefix": "https://www.postgresql.org/about/news/",
+    "terms": "https://www.postgresql.org/about/policies/",
+    "mark": "PG",
+    "slash": true
+  },
+  "GitHub Changelog": {
+    "feed": "https://github.blog/changelog/feed/",
+    "category": "Infrastructure & Tools",
+    "prefix": "https://blog.github.com/changelog/",
+    "terms": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "mark": "GH",
+    "slash": true,
+    "redirects": [
+      "https://blog.github.com/changelog/feed/"
+    ],
+    "aliases": [
+      "https://github.blog/changelog/"
+    ]
+  }
+}

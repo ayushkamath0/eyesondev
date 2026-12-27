@@ -51,7 +51,7 @@ try {
         await click('Switch theme')
         await click('Briefing')
         await click('Latest')
-        await p.getByLabel('Filter technology').selectOption('Go')
+        await p.getByLabel('Filter publisher').selectOption('Go')
         await check('latest-dark')
         await p.route('**/edition.json', (r) => r.fulfill({ status: 503, body: 'unavailable' }))
         await p.reload()

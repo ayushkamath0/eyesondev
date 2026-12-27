@@ -13,7 +13,7 @@ import httpx
 import psycopg
 from psycopg.rows import dict_row
 
-from feeds import SOURCES, fetch, normalize
+from feeds import SOURCES, PUBLISHERS, canonical, fetch, normalize, plain
 from editorial import annotate
 from localdb import dsn
 
@@ -78,10 +78,9 @@ async def ingest(db, client, parallel=True, pool=None, urls=SOURCES):
                 else:
                     items = normalize(name, raw)
             stats['records'] = len(items)
+            result = persist(db, state, items, etag, modified)
         except Exception as exc:
             result = persist(db, state, [], None, None, type(exc).__name__)
-        else:
-            result = persist(db, state, items, etag, modified)
         return dict(**stats, **result, seconds=perf_counter()-start)
 
     jobs = [s for s in states if s['name'] in urls]
@@ -97,9 +96,12 @@ def export(db, target=PUBLIC):
         rows = db.execute("""SELECT s.name,s.success,s.failure,s.checked,a.*
           FROM sources s LEFT JOIN LATERAL (
             SELECT url,title,author,published FROM articles WHERE source=s.name
-            ORDER BY published DESC,url LIMIT 60
-          ) a ON true ORDER BY s.name,a.published DESC,a.url""").fetchall()
+            ORDER BY published DESC,url LIMIT %s
+          ) a ON true ORDER BY s.name,a.published DESC,a.url""", (
+              max(p.get('limit', 20) for p in PUBLISHERS.values()),
+          )).fetchall()
         sources, articles = {}, []
+        counts = dict.fromkeys(SOURCES, 0)
         titles = {(r['name'], r['title']) for r in rows}
         for r in rows:
             source = r['name']
@@ -107,13 +109,16 @@ def export(db, target=PUBLIC):
                 continue
             sources[source] = dict(name=source, feed=SOURCES[source], success=r['success'],
                                    checked=r['checked'], failed=bool(r['failure']))
-            if not r['url']:
+            publisher = PUBLISHERS[source]
+            if (not r['url'] or canonical(source, r['url']) != r['url']
+                    or not plain(r['title']) or counts[source] >= publisher.get('limit', 20)):
                 continue
+            counts[source] += 1
             article = {k: r[k] for k in ('title', 'url', 'author', 'published')}
             article.update(source=source, tags=[source])
             annotate(article, titles)
-            if not article['author']:
-                article['author'] = article.get('credit') or source + ' Blog'
+            if not article['author'] or not plain(article['author']):
+                article['author'] = article.get('credit') or publisher.get('label', source)
             articles.append(article)
         if not articles:
             raise ValueError("Empty edition, preserving previous file")

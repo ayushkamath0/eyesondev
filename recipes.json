@@ -163,5 +163,109 @@
       "skills": "Benchmark design and process instrumentation",
       "done": "Record at least five timed runs per configuration for both cold and warm builds, with medians and peak memory."
     }
+  },
+  "https://huggingface.co/blog/qwen4-harness-adapters": {
+    "headline": "How would you compare one coding adapter across reasoning levels?",
+    "summary": "A Hugging Face post explores a Qwen4 adapter across reasoning settings. Hold the tasks constant to compare outcomes.",
+    "impact": "A mean score can hide tasks that became slower or stopped passing. Pair results by task ID and report missing runs before comparing settings.",
+    "tags": [
+      "Hugging Face",
+      "Testing",
+      "Data"
+    ],
+    "project": {
+      "art": 3,
+      "name": "Build a paired evaluation report",
+      "pitch": "Find the coding tasks that changed outcome when a reasoning setting changed. Start with fixture logs and no model access.",
+      "level": "Intermediate",
+      "time": "4–6 hours",
+      "stack": "Python · JSONL · pytest",
+      "reason": "The adapter experiment raises a practical question: which tasks account for the difference between two settings?",
+      "steps": [
+        "Write two synthetic JSONL runs for twelve task IDs with pass flags and elapsed time. Label both runs as fixtures.",
+        "Join on task ID, rejecting duplicates. Report pass-to-fail transitions and the median paired time difference.",
+        "Remove one row and repeat. List the missing ID and exclude it from both sides of the comparison."
+      ],
+      "skills": "Paired analysis and evaluation integrity",
+      "done": "An identical run produces zero changes. A fixture with two regressions and one missing task reports exactly those three IDs."
+    }
+  },
+  "https://blog.python.org/2026/12/spe-refresh/": {
+    "headline": "Make Python benchmark runs comparable",
+    "summary": "Python Insider describes an update to speed.python.org. Build a smaller performance history for one local function.",
+    "impact": "Interpreter changes and noisy timings can look like code regressions. Keep raw timings alongside runtime details and compare equivalent environments.",
+    "tags": [
+      "Python Insider",
+      "Testing",
+      "Tooling"
+    ],
+    "project": {
+      "art": 5,
+      "name": "Track a Python performance regression",
+      "pitch": "Compare repeat timings without mistaking a single slow sample for a trend.",
+      "level": "Beginner",
+      "time": "3–5 hours",
+      "stack": "Python · timeit · SQLite",
+      "reason": "A useful benchmark history needs enough context to tell which measurements belong together.",
+      "steps": [
+        "Time the same parsing fixture seven times and store every result with the Python version and input size.",
+        "Group compatible runs and calculate their medians. Reject comparisons across different fixture sizes.",
+        "Test the report with one isolated outlier and a separate fixture with every sample doubled."
+      ],
+      "skills": "Benchmark design and reproducible measurements",
+      "done": "The single outlier leaves the fixture median unchanged. The doubled samples show a 2× median time. Incompatible runs are marked unpaired."
+    }
+  },
+  "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/": {
+    "headline": "Check your code before adopting TypeScript 7.1",
+    "summary": "TypeScript 7.1 is out. Compare diagnostics with 7.0 on the same small codebase before changing the compiler in CI.",
+    "impact": "Two compilers can fail the same build for different reasons. Comparing diagnostics by file and code exposes newly introduced failures.",
+    "tags": [
+      "TypeScript",
+      "Testing",
+      "Tooling"
+    ],
+    "project": {
+      "art": 1,
+      "name": "Diff compiler diagnostics",
+      "pitch": "Separate new type errors from existing ones during an upgrade.",
+      "level": "Intermediate",
+      "time": "4–6 hours",
+      "stack": "TypeScript · Node.js",
+      "reason": "A release is a good point to test an upgrade against a fixed set of passing and failing examples.",
+      "steps": [
+        "Pin both compilers in separate local directories. Use one tsconfig and three small fixtures.",
+        "Run both with --noEmit and --pretty false. Normalize paths and collect diagnostics by file, location and code.",
+        "Report added, removed and unchanged errors. Test the comparison with one synthetic diagnostic."
+      ],
+      "skills": "Compiler tooling and regression testing",
+      "done": "Comparing identical outputs produces an empty diff. The synthetic diagnostic is reported once, even if input order changes."
+    }
+  },
+  "https://nextjs.org/blog/deprecating-webpack-support-as-nextjs-moves-to-turbopack": {
+    "headline": "Check your Next.js build before switching bundlers",
+    "summary": "Next.js announced a transition away from webpack. A route-level comparison can catch missing assets before a migration.",
+    "impact": "A successful build alone cannot show whether the same pages render. Check public behavior on a pinned version that supports both bundlers.",
+    "tags": [
+      "Next.js",
+      "Testing",
+      "Tooling"
+    ],
+    "project": {
+      "art": 2,
+      "name": "Compare two Next.js builds",
+      "pitch": "Test the same three routes with webpack and Turbopack using a single lockfile.",
+      "level": "Intermediate",
+      "time": "5–8 hours",
+      "stack": "Next.js · Playwright",
+      "reason": "A bundler change can affect asset handling even when application logic stays the same.",
+      "steps": [
+        "Create a small fixture with CSS modules, a local image and a dynamic route. Pin a release supporting both builds.",
+        "Build and serve each variant separately. Record HTTP status, main heading, image dimensions and computed styles for each route.",
+        "Compare the records without matching generated filenames. Inject a missing asset in one test run."
+      ],
+      "skills": "Migration testing and browser automation",
+      "done": "All three routes agree in the control run. The broken image fixture identifies the affected route and asset."
+    }
   }
 }

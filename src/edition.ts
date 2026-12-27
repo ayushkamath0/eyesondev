@@ -1,10 +1,6 @@
 import type { Edition } from './rank.ts'
 
-const hosts: Record<string, string> = {
-  Go: 'go.dev',
-  Rust: 'blog.rust-lang.org',
-  Kubernetes: 'kubernetes.io',
-}
+import { publishers, officialArticle } from './publishers.ts'
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0
 const list = (v: unknown) => Array.isArray(v) && v.every(text)
 function date(v: unknown) {
@@ -16,17 +12,6 @@ function date(v: unknown) {
     return false
   const day = v.slice(0, 10)
   return new Date(day).toISOString().slice(0, 10) === day
-}
-function official(value: unknown, name: string) {
-  if (!text(value) || !URL.canParse(value)) return false
-  const url = new URL(value)
-  return (
-    url.protocol === 'https:' &&
-    !url.username &&
-    !url.password &&
-    !url.port &&
-    url.hostname === hosts[name]
-  )
 }
 export function validEdition(value: unknown): value is Edition {
   const e = value as Edition
@@ -43,7 +28,8 @@ export function validEdition(value: unknown): value is Edition {
       !s ||
       !text(s.name) ||
       names.has(s.name) ||
-      !official(s.feed, s.name) ||
+      !Object.hasOwn(publishers, s.name) ||
+      s.feed !== publishers[s.name].feed ||
       typeof s.failed !== 'boolean' ||
       (s.success !== null && !date(s.success)) ||
       (s.checked !== null && !date(s.checked))
@@ -51,30 +37,46 @@ export function validEdition(value: unknown): value is Edition {
       return false
     names.add(s.name)
   }
-  return e.articles.every((a) => {
-    if (
-      !a ||
-      !names.has(a.source) ||
-      !official(a.url, a.source) ||
-      !text(a.title) ||
-      !text(a.author) ||
-      !list(a.tags) ||
-      !date(a.published) ||
-      ![a.headline, a.summary, a.impact].every((v) => v === undefined || typeof v === 'string')
-    )
-      return false
-    const p = a.project
-    return (
-      p === undefined ||
-      (!!p &&
-        Number.isSafeInteger(p.art) &&
-        // Only the six bundled illustrations can be indexed by Art.
-        p.art >= 0 && p.art < 6 &&
-        [p.name, p.pitch, p.level, p.time, p.stack, p.reason, p.skills, p.done].every(text) &&
-        list(p.steps) &&
-        p.steps.length > 0)
-    )
+  const links = new Set<string>()
+  const counts = new Map<string, number>()
+  const valid = e.articles.every((a) => {
+    if (!a || !names.has(a.source) || links.has(a.url)) return false
+    links.add(a.url)
+    const count = (counts.get(a.source) ?? 0) + 1
+    counts.set(a.source, count)
+    return count <= (publishers[a.source].limit ?? 20) && validStory(a)
   })
+  return valid && e.sources.every((s) => {
+    const rows = counts.has(s.name)
+    return rows ? !!s.success : s.failed || !s.success
+  })
+}
+
+export function validStory(a: Edition['articles'][number]) {
+  if (
+    !a ||
+    !text(a.source) ||
+    !officialArticle(a.url, a.source) ||
+    !text(a.title) ||
+    !text(a.author) ||
+    /[<>\u202a-\u202e\u2066-\u2069]/.test(a.title + a.author) ||
+    !list(a.tags) ||
+    !date(a.published) ||
+    ![a.headline, a.summary, a.impact].every((v) => v === undefined || typeof v === 'string')
+  )
+    return false
+  const p = a.project
+  return (
+    p === undefined ||
+    (!!p &&
+      Number.isSafeInteger(p.art) &&
+      // Only the six bundled illustrations can be indexed by Art.
+      p.art >= 0 &&
+      p.art < 6 &&
+      [p.name, p.pitch, p.level, p.time, p.stack, p.reason, p.skills, p.done].every(text) &&
+      list(p.steps) &&
+      p.steps.length > 0)
+  )
 }
 
 export async function loadEdition(embedded?: unknown) {

@@ -158,7 +158,7 @@ class Pipeline(unittest.TestCase):
                 return httpx.Response(200,content=rss(sample())) if 'rust' in req.url.host else httpx.Response(403)
             async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
                 return await ingest(self.db,client)
-        self.assertEqual(sorted(r['status'] for r in asyncio.run(run())),['failed','failed','ok'])
+        self.assertEqual(sorted(r['status'] for r in asyncio.run(run())),['failed'] * (len(SOURCES)-1) + ['ok'])
         self.assertEqual(self.totals()['n'],1)
 
     def test_preserve_edition_and_minimize(self):
@@ -184,3 +184,73 @@ class Pipeline(unittest.TestCase):
         self.assertRaises(httpx.ReadTimeout,asyncio.run,run())
         self.assertEqual(len(waits),2)
         self.assertTrue(0.4<=waits[0]<=0.6 and 0.8<=waits[1]<=1.0)
+
+    def test_all_captured_publishers(self):
+        fixtures = json.loads(Path('tests/feed-fixtures.json').read_text(encoding='utf8'))
+        self.assertEqual(set(fixtures), set(SOURCES))
+        for name, f in fixtures.items():
+            with self.subTest(name=name):
+                row, = normalize(name, f['xml'].encode())
+                self.assertEqual((row['url'], row['published']), (f['url'], f['published']))
+                self.assertEqual(set(row), set('url source title author digest published updated'.split()))
+
+    def test_large_unsorted_history(self):
+        for name, prefix in [('OpenAI', 'https://openai.com/index/'), ('Node.js', 'https://nodejs.org/en/blog/release/')]:
+            def entry(i):
+                return sample(str(i), str(i)).replace('https://blog.rust-lang.org/', prefix)
+            old = ''.join(entry(i) for i in range(1499))
+            new = entry(1500).replace('23 Dec', '24 Dec')
+            rows = normalize(name, rss(old + new))
+            self.assertEqual(len(rows), 20)
+            self.assertEqual(rows[0]['title'], '1500')
+
+    def test_reject_bad_items_without_losing_good_siblings(self):
+        entries = [sample('Valid'), sample('Duplicate', 'one/?utm=abc'),
+                   sample('Bad date', 'two').replace('Wed, 23 Dec 2026 00:00:00 GMT', 'never'),
+                   sample('<b>nested</b>', 'three'), sample('&lt;img src=x&gt;', 'four'),
+                   sample('bad', '%2e%2e/blog'), sample('bad', 'a/../b')]
+        row, = normalize('Rust', rss(''.join(entries)))
+        self.assertEqual(row['title'], 'Valid')
+        for suffix in ['../feed.xml', '%2e%2e/private', 'a%2fb', 'foo//bar', 'a\\b']:
+            self.assertRaises(ValueError, normalize, 'Rust', rss(sample(suffix=suffix)))
+        for url in ['https://github.com/other/releases/tag/v1.0', 'https://github.com/anthropics/claude-code/issues/1',
+                    'https://github.com@untrusted.invalid/anthropics/claude-code/releases/tag/v1.0']:
+            self.assertRaises(ValueError, normalize, 'Anthropic Claude Code',
+                              rss(sample().replace('https://blog.rust-lang.org/one', url)))
+
+    def test_changelog_redirect_and_validator(self):
+        feed = SOURCES['GitHub Changelog']
+        destination = 'https://blog.github.com/changelog/feed/'
+        async def run(target):
+            calls = []
+            def handle(req):
+                calls.append(str(req.url))
+                if len(calls) == 1:
+                    return httpx.Response(301, headers={'Location':target})
+                self.assertEqual(str(req.url), destination)
+                return httpx.Response(304)
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handle),follow_redirects=True) as client:
+                return await fetch(client,feed,dict(etag='old',modified=None),dict(attempts=0))
+        self.assertEqual(asyncio.run(run(destination)), (None,'old',None))
+        for url in [feed, 'http://blog.github.com/changelog/feed/', destination+'?foo',
+                    'https://blog.github.com/private', 'https://invalid.example/changelog/feed/']:
+            self.assertRaises(ValueError, asyncio.run, run(url))
+
+    def test_first_outage_and_retained_metadata(self):
+        fixtures = json.loads(Path('tests/feed-fixtures.json').read_text(encoding='utf8'))
+        async def run(bad):
+            def handler(req):
+                name = next(n for n, url in SOURCES.items() if str(req.url) == url)
+                return httpx.Response(403) if name == bad else httpx.Response(200, content=fixtures[name]['xml'].encode())
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                return await ingest(self.db,client)
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'edition.json'
+            for bad, expected in [('OpenAI',len(SOURCES)-1), ('React',len(SOURCES)), (None,len(SOURCES))]:
+                results = asyncio.run(run(bad))
+                self.assertEqual(sum(r['status']=='failed' for r in results), int(bool(bad)))
+                self.assertEqual(export(self.db,path),expected)
+                sources = json.loads(path.read_text(encoding='utf8'))['sources']
+                self.assertEqual([s['name'] for s in sources if s['failed']], [bad] if bad else [])
+                if bad == 'React':
+                    self.assertTrue(next(s for s in sources if s['name']==bad)['success'])

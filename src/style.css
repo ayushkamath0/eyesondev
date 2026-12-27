@@ -1056,3 +1056,22 @@ footer button.link {
     bottom: 10px;
   }
 }
+
+@media (max-width: 700px) {
+  .section .rail {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rail .tab,
+  .rail .quick-filter {
+    grid-column: span 2;
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .rail select {
+    grid-column: span 3;
+    width: 100%;
+    min-height: 40px;
+  }
+}
