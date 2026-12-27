@@ -33,8 +33,12 @@ def control(action):
             run("initdb", "-U", "reader", "-E", "UTF8", "--locale=C", "-A", "scram-sha-256",
                 "--pwfile", KEY)
         if run("pg_ctl", "status", check=False):
-            run("pg_ctl", "start", "-w", "-l", BASE / "postgres.log",
-                "-o", f"-p {PORT} -h 127.0.0.1")
+            # CI runners cannot write to the system PostgreSQL socket directory.
+            # All fixtures use loopback TCP, so no Unix socket is needed.
+            options = f"-p {PORT} -h 127.0.0.1"
+            if os.name != "nt":
+                options += " -c unix_socket_directories="
+            run("pg_ctl", "start", "-w", "-l", BASE / "postgres.log", "-o", options)
     elif action == "stop":
         run("pg_ctl", "stop", "-m", "fast", "-w")
     else:
