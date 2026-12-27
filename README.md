@@ -18,6 +18,8 @@ EyesOnDev gathers the Rust, Go and Kubernetes blogs into a personalized briefing
 |---|---|---|
 | ![Mobile briefing](evidence/briefing-390.png) | ![Go briefing](evidence/dark-390.png) | ![Project detail](evidence/project-390.png) |
 
+**Local verification** · 14 PostgreSQL pipeline tests and nine reader tests passed. The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Saved opens the browser snapshot and identifies the original source. Bookmarks stay on the device.
+
 ## Architecture
 
 ![Ingestion, storage and browser data flow](architecture.svg)
