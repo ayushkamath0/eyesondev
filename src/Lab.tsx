@@ -219,14 +219,21 @@ export function Lab({ c, skill, back }: { c: Challenge; skill: string; back: () 
             </ol>
           </details>
           <details>
-            <summary>Supported syntax</summary>
+            <summary>Supported syntax and limits</summary>
             <p>
-              One numeric statement per line. Use{' '}
+              This isolated browser interpreter runs only the numeric body of the function shown.
+              {c.language === 'TypeScript' &&
+                ' The signature is typed. The editor does no type checking.'}{' '}
+              Use one statement per line with{' '}
               {c.language === 'Python'
                 ? 'assignments, print, min, max, abs, // and indented while loops'
                 : 'let or const, console.log, Math.min, Math.max, Math.abs, Math.ceil, Math.floor and braced while loops'}
-              . Arithmetic and numeric comparisons only. Finish with return. No imports, text,
-              arrays, network or nested loops. Limit 2,048 characters.
+              . Finish with a numeric return value.
+            </p>
+            <p>
+              No imports, strings, arrays, nested loops, file access or network. Each run allows
+              2,048 characters, 48 nonempty lines and 20,000 steps across all tests. A watchdog
+              stops the worker after 800 ms. Download the starter for a full local runtime.
             </p>
           </details>
           <button
