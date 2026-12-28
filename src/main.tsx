@@ -5,6 +5,9 @@ import { loadCache, withIdeas } from './discovery'
 import './learn.css'
 import { Workshop } from './Workshop'
 import { drafts, storage, type Draft } from './drafts'
+import { Lab } from './Lab'
+import { challengeFor, journeys, lessons, scaffold } from './lessons'
+import { download } from './drafts'
 import baseline from '../snapshot.json'
 import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -167,8 +170,10 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     (page === 'Project' || page === 'Workshop') && !current?.project
       ? (saved.find((v) => v.project && v.story.project && find(v.story))?.story ?? draft?.story)
       : undefined
+  const practice = journeys.find(find)
   const selected =
     archived ??
+    (practice && !current?.project ? practice : undefined) ??
     (page === 'Project'
       ? current?.project
         ? current
@@ -552,6 +557,24 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               {build ? (
                 <>
                   <h2>Build notes</h2>
+                  {challengeFor(a) ? (
+                    <button className="link" onClick={() => go('Lab', a)}>
+                      Practice in sandbox →
+                    </button>
+                  ) : (
+                    <>
+                      <p className="small">
+                        This project needs local tools. The starter includes a Python checklist with
+                        pending milestones.
+                      </p>
+                      <button
+                        className="link"
+                        onClick={() => download(scaffold(a), 'project-starter.py')}
+                      >
+                        Download local starter ↓
+                      </button>
+                    </>
+                  )}
                   <Meta p={p} />
                   <dl>
                     <dt>Suggested stack</dt>
@@ -617,6 +640,14 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   }
   function contents() {
     switch (page) {
+      case 'Lab': {
+        const c = lessons.find((l) => encodeURIComponent(l.url) === slug)
+        return c && selected ? (
+          <Lab key={c.id} c={c} skill={prefs.level} back={() => go('Workshop', selected)} />
+        ) : (
+          heading('Exercise unavailable', 'Choose a practice journey in Projects.')
+        )
+      }
       case 'Workshop':
         if ((draft?.story ?? selected)?.project) {
           const source = (draft?.story ?? selected)!
@@ -625,6 +656,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               key={source.url}
               story={source}
               draft={draft}
+              practice={challengeFor(source) ? () => go('Lab', source) : undefined}
               save={saveDraft}
               back={() => go('Project', source)}
             />
@@ -661,6 +693,19 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               'Don’t just learn what’s new. Turn it into something of your own.',
             )}
             {resume()}
+            <section className="journeys">
+              <h2>Try a learning journey</h2>
+              <p>
+                Start with the source, shape a project and run four local tests. No key required.
+              </p>
+              {journeys.map((j, i) => (
+                <button className="journey" key={j.url} onClick={() => go('Article', j)}>
+                  <span className="label">{lessons[i].language}</span>
+                  <strong>{lessons[i].title}</strong>
+                  <span>{j.source} →</span>
+                </button>
+              ))}
+            </section>
             <Discover articles={articles} changed={setCache} />
             {projects.length ? (
               projects.map(project)

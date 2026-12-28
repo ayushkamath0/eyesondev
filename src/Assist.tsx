@@ -9,12 +9,14 @@ export function AiRequest({
   submit,
   label,
   disabled = false,
+  finished,
 }: {
   task: Task
   description: string
   submit: (v: Record<string, string>) => string
   label: string
   disabled?: boolean
+  finished?: (message: string) => void
 }) {
   const ref = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false),
@@ -44,7 +46,9 @@ export function AiRequest({
         const result = await request
         if (ref.current) {
           setBusy(false)
-          setMessage(result ? submit(result) : unavailable)
+          const info = result ? submit(result) : unavailable
+          setMessage(finished ? '' : info)
+          finished?.(info)
         }
       }}
     >

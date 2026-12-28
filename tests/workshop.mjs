@@ -2,6 +2,8 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
+mkdirSync('validation', { recursive: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 4195, strictPort: true } })
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'chrome' } : {})
 try {

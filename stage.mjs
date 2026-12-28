@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { validEdition } from './src/edition.ts'
 import { names } from './src/publishers.ts'
 // Create a clean Vercel Build Output API folder using only public assets.
@@ -18,9 +19,13 @@ const folder = mkdtempSync('.local/stage-')
 const output = join(folder, '.vercel', 'output')
 const root = join(output, 'static')
 mkdirSync(join(root, 'assets'), { recursive: true })
+const bootstrap = readFileSync(new URL('./src/frame.js', import.meta.url), 'utf8').replace(
+  /\r\n/g,
+  '\n',
+)
+const hash = createHash('sha256').update(bootstrap).digest('base64')
 const security = {
-  'Content-Security-Policy':
-    "default-src 'self'; connect-src 'self' https://api.groq.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  'Content-Security-Policy': `default-src 'self'; script-src 'self' 'sha256-${hash}'; frame-src 'self'; worker-src blob:; connect-src 'self' https://api.groq.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',

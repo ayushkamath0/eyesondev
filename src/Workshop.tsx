@@ -31,7 +31,9 @@ export function Workshop({
   draft,
   save,
   back,
+  practice,
 }: {
+  practice?: () => void
   story: Story
   draft?: Draft
   save: (d: Draft) => boolean
@@ -163,6 +165,14 @@ export function Workshop({
                 claim is made.
               </p>
             </>
+          )}
+          {practice && (
+            <div className="practice">
+              <span className="label">Hands-on exercise</span>
+              <button className="action" onClick={practice}>
+                Open sandbox →
+              </button>
+            </div>
           )}
           {error && <p role="alert">{error}</p>}
           <div className="learn-actions">

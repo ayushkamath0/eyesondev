@@ -6,7 +6,25 @@
 
 My individual coursework became a Python, PostgreSQL and React reader. Start with **Explore project**, save the plan and check **Sources**. A failed validation or five-second deadline selects the bundled snapshot. The **2.53×** median ingestion speedup applies only to a controlled local replay.
 
-**Turn an official developer announcement into a project you can test.**
+**Don’t just learn what’s new. Turn it into something of your own.**
+
+This local review branch adds project workshops, three runnable exercises and a five-level tutor. The public link above points to the previously deployed reader. Publication is pending review.
+
+### Try the local demo in a minute
+
+After [setup](#reproduce-locally), open [Projects](http://127.0.0.1:4173/#Projects). Choose **Count every page**, then **Explore project** and **Make it yours**. In **Open sandbox**, run the starter. Inspect the 23-item case and ask the tutor a question. Return to the workshop to shape a different use case, save it and export the brief. Two more journeys cover Python benchmark data and TypeScript diagnostics.
+
+[Learning architecture and tests](LEARNING.md) · [Privacy and optional AI](PRIVACY.md)
+
+![Local source-linked project discovery](evidence/learning-projects.png)
+
+| Editable workshop on mobile | Numeric exercise on mobile |
+|---|---|
+| ![Local editable project brief](evidence/learning-workshop.png) | ![Exercise and tutor](evidence/learning-mobile.png) |
+
+![Local desktop sandbox with partial test results and a conceptual hint](evidence/learning-lab.png)
+
+### Original news reader
 
 EyesOnDev collects release and engineering links from 14 publisher feeds. Use **AI & ML** to compare four sources, or filter by category and publisher. For example, a crates.io pagination change becomes a contract test with 23 fixture versions. A broken client sees ten. The implementation plan explains how to detect the missing thirteen and verify the fix.
 
@@ -18,7 +36,7 @@ EyesOnDev collects release and engineering links from 14 publisher feeds. Use **
 |---|---|---|
 | ![Mobile briefing](evidence/briefing-390.png) | ![Go briefing](evidence/dark-390.png) | ![Project detail](evidence/project-390.png) |
 
-**Local verification** · 19 PostgreSQL pipeline tests and 14 reader tests passed. The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Saved opens the browser snapshot and identifies the original source. Bookmarks stay on the device.
+**Local verification** · 19 PostgreSQL pipeline tests and 24 Node tests passed. The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Saved opens the browser snapshot and identifies the original source. Bookmarks stay on the device.
 
 ## Architecture
 
@@ -28,7 +46,7 @@ The Python worker overlaps network waits across the [publisher registry](publish
 
 The React and TypeScript client ranks stories by three points per matching interest, one for matching project difficulty and up to two for freshness with a 14-day half-life. **For you** gives each publisher one turn per round, counting the featured plan. Within each round, a headline adjustment favors security, releases and practical guides over promotions and prereleases. **Why this?** shows the preference score and adjustment. **Latest** orders by publication date. Preferences and saved snapshots stay in browser storage.
 
-Ten hand-selected plans map to specific announcements, including a paired AI evaluation, a Python performance history, a TypeScript compiler comparison and a Next.js bundler migration. A rule creates a regression project when two consecutive Rust patch releases appear together. Other entries link directly to the publisher. No paid model or inference API is involved.
+Ten hand-selected plans map to specific announcements, including a paired AI evaluation, a Python performance history, a TypeScript compiler comparison and a Next.js bundler migration. A rule creates a regression project when two consecutive Rust patch releases appear together. Other entries link directly to the publisher. These plans, the workshop, the exercises and local hints require no API. The optional Groq integration uses one personal key per explicit request. It selects constrained plan components or a coaching angle. It cannot write executable tests or replace the reference answers. No shared model key is deployed.
 
 ## Original three-feed engineering evidence
 

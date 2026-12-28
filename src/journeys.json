@@ -1,0 +1,97 @@
+[
+  {
+    "title": "crates.io: API changes for crate versions",
+    "url": "https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/",
+    "author": "Tobias Bieniek",
+    "published": "2026-12-18T00:00:00+00:00",
+    "source": "Rust",
+    "tags": [
+      "Rust",
+      "APIs",
+      "Backend",
+      "Testing"
+    ],
+    "headline": "crates.io is changing how it lists versions",
+    "summary": "API clients that read only the first page could silently lose most of a crate’s version history. Cargo itself is unaffected.",
+    "impact": "On February 1, 2027, the versions endpoint will default to ten results per page. The main crate response will also omit several fields by default. Follow the next-page pointer or consider the sparse index for version lists.",
+    "credit": "Tobias Bieniek for the crates.io team",
+    "project": {
+      "art": 0,
+      "name": "Build a pagination contract tester",
+      "pitch": "Catch missing versions before your dependency tools ship incomplete results.",
+      "level": "Intermediate",
+      "time": "6–10 hours",
+      "stack": "Python · pytest · HTTPX",
+      "reason": "Dependency dashboards can show a plausible but incomplete history. Give maintainers a repeatable check before the February API change.",
+      "steps": [
+        "Make a local fake registry with 23 versions served in pages of 10, 10 and 3.",
+        "Compare an intentionally first-page-only client with a client that follows meta.next_page.",
+        "Assert 23 unique versions, report the 13 missing from the first client and stop on repeated cursors."
+      ],
+      "skills": "Contract testing, pagination and regression design",
+      "done": "Recover all 23 IDs across three pages, flag the 13 missing IDs in the broken client and terminate on a repeated cursor."
+    }
+  },
+  {
+    "title": "Modernising speed.python.org",
+    "url": "https://blog.python.org/2026/12/spe-refresh/",
+    "author": "Stan Ulbrych",
+    "published": "2026-12-27T00:00:00+00:00",
+    "source": "Python Insider",
+    "tags": [
+      "Python Insider",
+      "Testing",
+      "Tooling"
+    ],
+    "headline": "Make Python benchmark runs comparable",
+    "summary": "Python Insider describes an update to speed.python.org. Build a smaller performance history for one local function.",
+    "impact": "Interpreter changes and noisy timings can look like code regressions. Keep raw timings alongside runtime details and compare equivalent environments.",
+    "project": {
+      "art": 5,
+      "name": "Track a Python performance regression",
+      "pitch": "Compare repeat timings without mistaking a single slow sample for a trend.",
+      "level": "Beginner",
+      "time": "3–5 hours",
+      "stack": "Python · timeit · SQLite",
+      "reason": "A useful benchmark history needs enough context to tell which measurements belong together.",
+      "steps": [
+        "Time the same parsing fixture seven times and store every result with the Python version and input size.",
+        "Group compatible runs and calculate their medians. Reject comparisons across different fixture sizes.",
+        "Test the report with one isolated outlier and a separate fixture with every sample doubled."
+      ],
+      "skills": "Benchmark design and reproducible measurements",
+      "done": "The single outlier leaves the fixture median unchanged. The doubled samples show a 2× median time. Incompatible runs are marked unpaired."
+    }
+  },
+  {
+    "title": "Announcing TypeScript 7.1",
+    "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/",
+    "author": "Daniel Rosenwasser",
+    "published": "2026-12-17T21:19:39+00:00",
+    "source": "TypeScript",
+    "tags": [
+      "TypeScript",
+      "Testing",
+      "Tooling"
+    ],
+    "headline": "Check your code before adopting TypeScript 7.1",
+    "summary": "TypeScript 7.1 is out. Compare diagnostics with 7.0 on the same small codebase before changing the compiler in CI.",
+    "impact": "Two compilers can fail the same build for different reasons. Comparing diagnostics by file and code exposes newly introduced failures.",
+    "project": {
+      "art": 1,
+      "name": "Diff compiler diagnostics",
+      "pitch": "Separate new type errors from existing ones during an upgrade.",
+      "level": "Intermediate",
+      "time": "4–6 hours",
+      "stack": "TypeScript · Node.js",
+      "reason": "A release is a good point to test an upgrade against a fixed set of passing and failing examples.",
+      "steps": [
+        "Pin both compilers in separate local directories. Use one tsconfig and three small fixtures.",
+        "Run both with --noEmit and --pretty false. Normalize paths and collect diagnostics by file, location and code.",
+        "Report added, removed and unchanged errors. Test the comparison with one synthetic diagnostic."
+      ],
+      "skills": "Compiler tooling and regression testing",
+      "done": "Comparing identical outputs produces an empty diff. The synthetic diagnostic is reported once, even if input order changes."
+    }
+  }
+]

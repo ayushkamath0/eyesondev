@@ -102,7 +102,7 @@ export function compose(a: Story, raw: unknown, existing: Story[]): Project | nu
   const v = decode(raw, choices),
     t = topic(a)
   if (!v || !t || a.project) return null
-  const name = 'Build a ' + t.noun + ' ' + v.deliverable
+  const name = (t.noun === 'API' ? 'Build an ' : 'Build a ') + t.noun + ' ' + v.deliverable
   if (existing.some((s) => s.project?.name.toLowerCase() === name.toLowerCase())) return null
   const advanced = v.deliverable === 'test generator'
   return {
