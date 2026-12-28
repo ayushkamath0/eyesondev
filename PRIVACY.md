@@ -6,7 +6,7 @@ The reader, editor, tests, drafts, exports and five-level tutor work without AI 
 
 The existing `eyes.reader.v1` key holds interests, theme and bookmarks. Workshop answers and the original project snapshot use `eyes.workshop.v1`. Explicit editor saves use `eyes.code.<exercise>`. Up to 30 accepted idea selections use `eyes.plan.v1` with the article URL, headline and date. Changing the article metadata or prompt version invalidates the match. Keep private information and credentials out of these inputs. Local browser data is unencrypted, accessible to other users of the same browser profile and scripts on this origin. Clear site data to remove it. Reset editor changes the editor buffer. Save again to replace a saved version. Markdown and code downloads stay on the user's device until removed.
 
-## Optional provider
+## Experimental bring-your-own-key (BYOK) provider
 
 AI starts off. Enable it for the current view and supply a personal Groq API key only if you choose. Each explicit submission sends a direct HTTPS POST to [Groq Chat Completions](https://console.groq.com/docs/api-reference) using `openai/gpt-oss-20b`. The password input is cleared at submission or page exit. The key is used in a request header and is never intentionally saved, included in prompts, printed, or sent to the exercise frame. Browser tools, extensions or a compromised origin can still see active requests. Use only a personal key with appropriate provider limits and avoid shared devices. Disable the checkbox to cancel a pending request. An already transmitted request cannot be recalled.
 

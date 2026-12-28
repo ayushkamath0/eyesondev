@@ -8,7 +8,7 @@ My individual coursework became a Python, PostgreSQL and React reader. Start wit
 
 **Don’t just learn what’s new. Turn it into something of your own.**
 
-This local review branch adds project workshops, three runnable exercises and a five-level tutor. The public link above points to the previously deployed reader. Publication is pending review.
+Open [Projects](https://eyesondev.vercel.app/#Projects) for guided workshops, three runnable exercises and a five-level tutor. All three journeys work without a key. Experimental bring-your-own-key (BYOK) coaching and discovery are off by default. Shared AI is disabled.
 
 ### Try the local demo in a minute
 

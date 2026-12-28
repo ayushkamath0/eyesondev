@@ -96,7 +96,7 @@ function Tutor({
                 share(-1)
               }}
             />{' '}
-            Enable optional AI coaching
+            Enable optional AI coaching · Experimental BYOK
           </label>
           {ai && (
             <>

@@ -1,6 +1,6 @@
 # From briefing to practice
 
-This branch adds three local journeys to Projects. The production reader retains its existing release path until publication is approved.
+The [Projects page](https://eyesondev.vercel.app/#Projects) offers three local learning journeys. Experimental BYOK is optional. Shared AI is disabled.
 
 | Original announcement | Exercise and outcome | Example |
 |---|---|---|
@@ -64,7 +64,7 @@ node tests/browser.mjs
 npm run browser
 ```
 
-Set `ALL_ENGINES=yes` for Firefox and WebKit in the isolation checks and for Edge, Firefox and WebKit in the Windows learning flows. Install those browsers first. The stage-based tests exercise the actual security headers on loopback. The isolation test deliberately triggers a blocked request and interrupts a test worker. The mock AI checks require no key. See [privacy and provider limits](PRIVACY.md). Hosted CI for these changes has not run.
+Set `ALL_ENGINES=yes` for Firefox and WebKit in the isolation checks and for Edge, Firefox and WebKit in the Windows learning flows. Install those browsers first. The stage-based tests exercise the actual security headers on loopback. The isolation test deliberately triggers a blocked request and interrupts a test worker. The mock AI checks require no key. See [privacy and provider limits](PRIVACY.md). See the [hosted checks](https://github.com/ayushkamath0/eyesondev/actions/workflows/ci.yml) for run results.
 
 ## Local review results
 

@@ -54,7 +54,7 @@ export function AiRequest({
     >
       <p>{description}</p>
       <p className="small">
-        Groq · GPT-OSS 20B. One request per click with your own key. Paid accounts may incur
+        Experimental BYOK · Groq · GPT-OSS 20B. One request per click with your own key. Paid accounts may incur
         charges. Inference logs may be retained for up to 30 days for reliability or abuse
         monitoring, longer if required by law.{' '}
         <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer">
@@ -93,11 +93,11 @@ export function Discover({
   const [saved, setSaved] = useState('')
   return (
     <details className="assist">
-      <summary>Optional AI · Explore a recent announcement</summary>
+      <summary>Experimental BYOK · Explore a recent announcement</summary>
       <p>Choose a headline for a small practice project. The reader works without AI.</p>
       <label>
         <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />{' '}
-        Enable AI for this view
+        Enable AI for this view with your own key
       </label>
       {enabled &&
         (a ? (
