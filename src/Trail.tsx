@@ -1,130 +1,95 @@
 import { Iris, type Mood } from './Iris'
 
-function Pine({ x, y, h }: { x: number; y: number; h: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${h / 100})`}>
-      <path fill="var(--trunk)" d="M-2-50H3L5 0H-4Z" />
-      <path
-        fill="var(--pine)"
-        d="M0-100-16-63-10-65-26-36-18-39-34-13Q-8-4 33-14L17-39 24-36 10-65 16-63Z"
-      />
-      <path
-        fill="var(--needles)"
-        d="M0-100 1-66-10-61 1-62 1-37-20-28 1-32 1-9Q-12-8-34-13L-18-39-26-36-10-65-16-63Z"
-      />
-    </g>
-  )
-}
-function Flower({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d="M0 12V0m0 10-6-4" stroke="var(--pine)" strokeWidth="2" />
-      <path fill="#fffef6" d="M0-3c3-8 9-2 4 2 8-2 7 7 0 5 4 8-7 7-6 0-8 6-10-5-3-5-6-4 2-9 5-2Z" />
-      <circle r="3" fill="#ffc438" />
-    </g>
-  )
-}
-// Registration is shared between the landscape and the foreground character at any scale.
+// The separate planes let the existing animated character sit behind the keyboard.
 export function Trail({ mood = 'curious' }: { mood?: Mood }) {
   return (
     <div className="trail" aria-hidden="true">
-      <svg className="land" viewBox="0 0 680 380" fill="none">
-        <g className="day-sky">
-          <circle cx="572" cy="84" r="64" fill="#fff1b6" />
-          <circle cx="572" cy="84" r="48" fill="#ffcf52" />
-          <g fill="#fff" opacity=".91">
-            <path d="M444 112q-4-9 21-14 7-33 41-23 23-30 47 4 36-5 38 19 48 2 42 14Z" />
-            <path d="M72 145q4-14 28-12 4-27 36-22 32-47 65 5 32-9 41 17 32-3 38 12Z" />
-            <path d="M251 74q3-11 27-10 9-21 28-14 12-33 46-18 15 8 17 26 35-4 38 16Z" />
-          </g>
+      <svg className="land" viewBox="0 0 480 296" fill="none">
+        <path
+          fill="var(--sheet-blue)"
+          d="M55 164Q58 77 163 59C263 39 297 14 385 75Q454 120 412 200L298 240 110 228Z"
+        />
+        <path
+          stroke="var(--soft-ink)"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeDasharray="4 6"
+          d="M49 115q6-38 51-33c52 5 35-44 17-29-12 15 17 25 36-11"
+        />
+        <g transform="translate(136 22) rotate(-11)">
+          <path fill="#234cd0" d="M0 10 76 0 32 42 25 23Z" />
+          <path fill="#739fff" d="M0 10 76 0 25 23Z" />
+          <path fill="#18387d" d="M25 23 76 0 36 27 32 42Z" />
+          <path fill="#4076f7" d="M35 26 76 0 58 43Z" />
+        </g>
+        <path fill="var(--desk-shade)" d="m17 220 214-18 226 32-176 42L47 247Z" />
+        <path fill="var(--board)" d="m24 218 200-26 228 31-175 38Z" />
+        <path fill="#172c57" d="m24 218 253 43v6L24 224Z" />
+        <path fill="#385391" d="m277 261 175-38v6l-175 38Z" />
+        <g transform="translate(51 122)">
+          <path stroke="#2c5d55" strokeWidth="3" d="m45 56-9-62m9 61 25-38M45 55 17 26" />
           <path
-            d="M166 52q12-1 17 10 3-11 17-12m-57 25q8-1 11 5 3-7 11-9m284-42q10 1 14 8 2-9 10-10"
-            stroke="#477599"
-            strokeWidth="3"
+            fill="#639b82"
+            d="M38 14Q6-10 32-46 52-21 38 14M32 43Q-3 42-5 7 28 6 32 43M53 42q-1-47 35-47-1 33-35 47"
+          />
+          <path
+            fill="#305d54"
+            d="M38 14 32-46Q52-21 38 14M32 43-5 7Q28 6 32 43M53 42 88-5Q87 28 53 42"
+          />
+          <path fill="#c47039" d="M16 49h58l-10 44q-18 6-38 0Z" />
+          <path fill="#efae64" d="M16 49h32l-4 46-18-2Z" />
+          <path fill="#f3bd7f" d="M13 45h64v11H13Z" />
+        </g>
+        <g transform="translate(319 135) rotate(5)">
+          {['#1d47be', '#bd6c37', '#29486b'].map((c, i) => (
+            <g key={c} transform={'translate(' + [12, 5, 16][i] + ' ' + (56 - i * 19) + ')'}>
+              <path fill={c} d="M0 0h93v20H0z" />
+              <path fill="#fff4d9" d="M2 3h70v14H2Z" />
+              <path stroke="#cfbda4" d="M2 10h68" />
+              <path stroke="#ffdfa9" strokeWidth="3" d="M80 4v12m6-12v12" />
+            </g>
+          ))}
+        </g>
+        <path fill="#fff9ef" d="m331 218 54-5 31 8-52 9Z" />
+        <g transform="translate(356 108)">
+          <path fill="none" stroke="#cf792c" strokeWidth="7" d="M40 12q25-4 15 14-5 9-18 6" />
+          <path fill="#ffbc54" d="M0 4h44l-4 39Q22 48 5 43Z" />
+          <path fill="#e58a2d" d="M33 4h11l-4 39-11 2Z" />
+          <ellipse cx="22" cy="4" rx="22" ry="5" fill="#fff0cb" />
+          <ellipse cx="22" cy="5" rx="18" ry="3" fill="#734426" />
+          <path
+            className="steam"
+            stroke="var(--muted)"
+            strokeWidth="2"
             strokeLinecap="round"
+            d="M15-8c6-10-9-13-3-23m15 20c8-14-11-14 0-31"
           />
         </g>
-        <g className="night-sky">
-          <path fill="#ffe7a7" d="M593 35a53 53 0 1 0 31 86 50 50 0 0 1-31-86" />
-          {Array.from({ length: 33 }, (_, i) => (
-            <circle
-              key={i}
-              cx={150 + ((i * 199) % 523)}
-              cy={10 + ((i * 47) % 149)}
-              r={1 + (i % 3) * 0.6}
-              fill="#ebf5ff"
-            />
-          ))}
-        </g>
-        <path d="M92 299 211 174 250 199 327 129 434 218 524 167 655 237V328Z" fill="var(--far)" />
-        <path d="m233 273 80-36 74-71 53 51 120-104 26 28 28 10 66 78v83Z" fill="var(--ridge)" />
         <path
-          d="M473 188l87-75 26 28 28 10 35 42-44-23-13 9-32-27-25 26 2-19Z"
-          fill="var(--snow)"
-        />
-        <path d="M560 113 539 176 490 227 588 205 598 166Z" fill="var(--snow)" opacity=".28" />
-        <path
-          d="M28 369Q120 197 240 252 395 310 513 229 629 154 680 172V380H28Z"
-          fill="var(--hills)"
-        />
-        <path d="M73 380q102-80 237-89c168-20 211-75 370-54v143Z" fill="var(--meadow)" />
-        <path
-          d="M680 250Q518 255 556 285T368 346"
-          stroke="var(--path)"
-          strokeWidth="10"
+          stroke="var(--accent)"
+          strokeWidth="2.6"
           strokeLinecap="round"
-        />
-        <g>
-          {[
-            [610, 267, 87],
-            [655, 278, 156],
-            [686, 277, 99],
-            [199, 283, 66],
-            [156, 289, 44],
-            [260, 288, 83],
-          ].map(([x, y, h]) => (
-            <Pine key={x} x={x} y={y} h={h} />
-          ))}
-        </g>
-        <path d="M0 380q111-85 289-91 170-33 287 7 68 19 140-8v92Z" fill="var(--grass)" />
-        <path d="M0 380Q170 316 331 339 459 355 680 298V380Z" fill="var(--hill)" />
-        <path d="M122 380Q210 328 380 322q-62 19-96 58Z" fill="var(--path)" />
-        <ellipse cx="407" cy="329" rx="119" ry="13" fill="var(--shadow)" />
-        <g fill="var(--pine)">
-          <path d="M675 380H521q-5-31 28-34-4-38 24-33 23 2 24 23-2-57 37-48 7-26 46-26v118Z" />
-          <path d="M0 380q6-36 40-29 4-16 9-16 27-27 46-3 35-13 38 15 24 5 21 33Z" />
-        </g>
-        <g stroke="var(--needles)" strokeLinecap="round" strokeWidth="4">
-          <path d="M89 376q6-42-48-68m61 68q14-63 43-77m427 76q20-32 9-62m49 61q-9-33 41-67" />
-        </g>
-        <g fill="var(--leaves)">
-          <path d="M74 341q-36-3-38-38 36 6 38 38m9 9q-15-21-2-45 16 24 2 45m17 22q-10-36 14-48 4 22-14 48m21-33q-4-29 28-46-2 27-28 46m-13 17q6-20 46-21-10 23-46 21" />
-          <path d="M550 380q-14-29-51-33 12 33 51 33m31 0q-34-16-32-50 32 15 32 50m9-12q-4-38 27-58 5 33-27 58m35-5q18-40 54-36-17 34-54 36m18-29q-3-40 31-54-2 42-31 54" />
-        </g>
-        {[
-          [147, 361],
-          [179, 323],
-          [527, 312],
-          [613, 355],
-          [86, 340],
-          [293, 356],
-          [308, 341],
-          [664, 357],
-        ].map(([x, y]) => (
-          <Flower key={x} x={x} y={y} />
-        ))}
-        <path
-          stroke="var(--pine)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          d="m210 310-3-7m9 7 3-9m239 61 1-6m6 8 5-6m-87-3-3-8m-51 22-3-8m-164-53-3-6m395-7 2-7m-8 8-4-7"
-        />
-        <path
-          d="M237 173q2 14 13 16-11 2-13 17-3-15-14-17 11-2 14-16m251-99q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10"
-          fill="#fff"
+          d="m145 101 9 7m1-25 8 14m161-47-6 11m29-1-13 8"
         />
       </svg>
       <Iris mood={mood} />
+      <svg viewBox="0 0 480 296" className="keyboard" fill="none">
+        <g transform="translate(129 146)">
+          <path fill="#15254b" d="m5 4 128 4 21 81 46-5-1 5-55 10L22 89Z" />
+          <path fill="#4e6797" d="m22 85 131-11 47 10-56 10Z" />
+          <path fill="#243e73" d="M2 5Q1 1 7 1l116 5q5 1 6 5l16 84L22 87Z" />
+          <path fill="#375692" d="M6 4 123 9l19 83Z" />
+          <path
+            stroke="#e8efff"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            d="m62 39-8 8 11 7m20-15 11 9-8 7m-12-20-4 22"
+          />
+        </g>
+        <path fill="#efad45" d="m333 234 46-8 7 3-47 9-12-1Z" />
+        <path fill="#15254b" d="m326 237 7-3 6 4Z" />
+      </svg>
     </div>
   )
 }

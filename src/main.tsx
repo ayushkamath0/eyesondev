@@ -37,6 +37,7 @@ import { Learning } from './Study'
 import { useAccount } from './Account'
 import './studio.css'
 import './focus.css'
+import './notebook.css'
 import { loadProgress, preference, progressKey } from './progress'
 
 const nav = { Briefing: 'Today', Learn: 'Learn', Projects: 'Build', Discover: 'Discover' }
@@ -260,6 +261,10 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   const heading = (name: string, sub?: string) => (
     <div className="split pagehead">
       <div>
+        <h1>{name}</h1>
+        {sub && <p className="sub">{sub}</p>}
+      </div>
+      {(page==='Sources' || bundled || partial || stale) && (
         <div className="edition">
           <span className="mono">
             {bundled
@@ -272,9 +277,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           </span>
           <button onClick={() => go('Sources')}>Last success · {checked(last)}</button>
         </div>
-        <h1>{name}</h1>
-        {sub && <p className="sub">{sub}</p>}
-      </div>
+      )}
       {page === 'Briefing' && (
         <button className="link" onClick={() => go('Interests')}>
           {prefs.topics.length} interests · {prefs.level} <Icon name="settings" size={16} />
@@ -391,13 +394,13 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   }
   function project(a: Story) {
     const p = a.project!
+    const draft = work.find((d) => d.story.url === a.url)
     return (
       <article className="projectrow" key={'p' + a.url}>
-        <Art index={p.art} />
         <div>
           <div className="label">
             {a.generated ? 'AI suggestion · ' : ''}
-            {a.tags.slice(0, 2).join(' / ')} · {day(a.published)}
+            {publisherLabel(a.source)} · {day(a.published)}
           </div>
           <h2>
             <button onClick={() => go('Project', a)}>
@@ -406,6 +409,16 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           </h2>
           <p>{p.pitch}</p>
           <Meta p={p} />
+        </div>
+        <div className="project-skills">
+          <span className="label">
+            {draft
+              ? draft.reviewed === false
+                ? 'Scope review needed'
+                : 'Workshop · ' + (draft.step + 1) + ' / 5'
+              : 'Skills'}
+          </span>
+          <p>{p.skills}</p>
         </div>
         {bookmark(a, true)}
       </article>
@@ -427,7 +440,6 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             const age = Math.max(0, Math.floor((now - Date.parse(a.published)) / 86400000))
             return (
               <article className={i ? 'pick' : 'lead pick'} key={a.url}>
-                <Peek story={a} index={i} title={label(a)} />
                 <div className="split">
                   <div className="label">
                     <span className={'sigil tone' + i}>{publishers[a.source].mark}</span>
@@ -443,6 +455,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 <h3>
                   <button onClick={() => go('Article', a)}>{label(a)}</button>
                 </h3>
+                {i === 0 && a.summary && <p>{a.summary}</p>}
+                <Peek story={a} title={label(a)} />
                 <div className="pick-foot">
                   <button className="link" onClick={() => go(a.project ? 'Project' : 'Article', a)}>
                     {a.project ? 'Explore project' : 'Read brief'} {arrow}
@@ -737,7 +751,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             )}
           </section>
           <aside>
-            {p && <Art index={p.art} />}
+            {p && practice && <Art index={journeys.indexOf(practice)} />}
             <div className="block">
               {build ? (
                 <>
@@ -917,16 +931,14 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       case 'Projects':
         return (
           <>
-            {heading('Build', 'Don’t just learn what’s new. Turn it into something of your own.')}
+            {heading('Build', 'Shape an announcement into a project you can test.')}
             {resume()}
             <section className="journeys">
-              <h2>Try a learning journey</h2>
+              <h2>Guided projects</h2>
               <a className="study-link" href="#Learn">
-                Check prerequisites and plan a study session →
+                Check prerequisites →
               </a>
-              <p>
-                Start with the source, shape a project and run four local tests. No key required.
-              </p>
+              <p>Read the source, practice in the sandbox and write your own brief.</p>
               {journeys.map((j, i) => (
                 <button className="journey" key={j.url} onClick={() => go('Article', j)}>
                   <Art index={[0, 1, 2][i]} />
@@ -936,6 +948,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 </button>
               ))}
             </section>
+            <h2 className="brief-heading">Project briefs</h2>
             <Discover articles={articles} changed={setCache} />
             {projects.length ? (
               projects.map(project)
@@ -1081,6 +1094,18 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 }
                 onClick={() => go(n)}
               >
+                <Icon
+                  name={
+                    n === 'Briefing'
+                      ? 'calendar'
+                      : n === 'Projects'
+                        ? 'code'
+                        : n === 'Learn'
+                          ? 'book'
+                          : 'discover'
+                  }
+                  size={17}
+                />
                 {titleFor(n)}
               </button>
             ))}
@@ -1091,6 +1116,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               aria-current={page === 'Saved' ? 'page' : undefined}
               onClick={() => go('Saved')}
             >
+              <Icon name="bookmark" size={16} />
               Library{saved.length ? ' (' + saved.length + ')' : ''}
             </button>
             <button

@@ -237,7 +237,7 @@ export function Interview() {
     '',
   ][i]
   return (
-    <article className="interview">
+    <article className={'interview' + (!waiting && (constructed || task) ? ' bench' : '')}>
       <div className="split">
         <a href="#Learn">← Learn</a>
         <a
@@ -249,256 +249,288 @@ export function Interview() {
       </div>
       <p className="label">Interview practice · Frequency maps · {i + 1} / 9</p>
       <progress value={waiting && f.reviewed ? 9 : i} max={9} aria-label="Path position" />
-      <div className="prompt">
-        <Iris
-          className="companion"
-          mood={waiting ? 'proud' : note ? 'encouraging' : task ? 'thoughtful' : 'curious'}
-        />
-        <h1 ref={heading} tabIndex={-1}>
-          {waiting
-            ? 'Session complete'
-            : i === 7
-              ? f.pairing
-                ? 'Reconcile orders'
-                : 'Pair build logs'
-              : pathNames[i]}
-        </h1>
-      </div>
-      {waiting ? (
-        <>
-          <p>
-            Browser questions · {f.reasoningRetry ? 'reasoning needed a retry' : 'completed'}.
-            Python passes are self-reported, never verified here.
-          </p>
-          <p>
-            First unique ·{' '}
-            {f.first === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
-            <br />
-            {f.pairing && (
-              <>
-                Build logs ·{' '}
-                {f.pairing === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
-                <br />
-              </>
-            )}
-            {f.pairing ? 'Order reconciliation' : 'Build logs'} ·{' '}
-            {f.transfer === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
-          </p>
-          <p>
-            {f.reviewed
-              ? f.count
-                ? 'Correct on first recall.'
-                : 'Recall needed a retry.'
-              : 'Retention is still unknown.'}{' '}
-            Next recall · {new Date(f.due!).toLocaleString()}
-          </p>
-          <p>
-            Stretch · Design a deduplicator for incident IDs that preserves arrival order. What
-            would you keep in memory, and how would you test repeated IDs?
-          </p>
-          <a href="#Projects">Apply this to a project →</a>
-        </>
-      ) : (
-        <>
-          <p role="status">
-            {i === 5 && !guided
-              ? 'Try this without help. Opening a hint records guided practice.'
-              : i === 5
-                ? 'The walkthrough, help or an earlier placement applies. This counts as guided practice.'
-                : explain}
-          </p>
-          {i === 1 ? (
+      <div className="bench-body">
+        <div className="question-page">
+          <div className="prompt">
+            <Iris
+              className="companion"
+              mood={waiting ? 'proud' : note ? 'encouraging' : task ? 'thoughtful' : 'curious'}
+            />
+            <h1 ref={heading} tabIndex={-1}>
+              {waiting
+                ? 'Session complete'
+                : i === 7
+                  ? f.pairing
+                    ? 'Reconcile orders'
+                    : 'Pair build logs'
+                  : pathNames[i]}
+            </h1>
+          </div>
+          {!waiting && (
             <>
-              <Stream />
-              <button className="action" onClick={() => done()}>
-                Try a trace →
-              </button>
-            </>
-          ) : task ? (
-            <>
-              <p>{task.goal}</p>
-              <pre>
-                {task.name}({task.sample}) → {task.expected}
-              </pre>
-              <p>
-                Work locally with Python 3. Replace the stub and run both commands. Additional
-                checks are included in the file and inspectable. No code is uploaded.
+              {' '}
+              <p role="status">
+                {i === 5 && !guided
+                  ? 'Try this without help. Opening a hint records guided practice.'
+                  : i === 5
+                    ? 'The walkthrough, help or an earlier placement applies. This counts as guided practice.'
+                    : explain}
               </p>
-              <button
-                className="link"
-                onClick={() => {
-                  download(starter(index), task.name + '.py')
-                  set({ frequency: { ...f, downloaded: true } })
-                }}
-              >
-                Download Python + tests ↓
-              </button>
-              <pre>
-                python {task.name}.py{'\n'}python {task.name}.py --check
-              </pre>
-              <button
-                className="link"
-                aria-expanded={help}
-                onClick={() => {
-                  if (!help) set({ frequency: { ...f, guided: true } })
-                  openHelp(!help)
-                }}
-              >
-                Get help · counts as guided practice
-              </button>
-              {help && (
-                <div>
-                  {task.hints
-                    .slice(0, 1 + hint)
-                    .map((s, k) => (k === 4 ? <pre key={k}>{s}</pre> : <p key={k}>{s}</p>))}
-                  {hint < 4 && (
-                    <button className="link" onClick={() => reveal(hint + 1)}>
-                      {hint === 3 ? 'Show complete solution' : 'Next hint'}
-                    </button>
-                  )}
-                  {i === 5 && <Stream />}
-                </div>
-              )}
-              <p>
-                After both local runs pass, report your result. The browser cannot verify Python
-                execution.{!downloaded && ' Download the file to start or resume.'}
-              </p>
-              <button className="action" disabled={!downloaded} onClick={() => done(!!guided)}>
-                {guided ? 'Passed with guidance' : 'Passed independently'}
-              </button>
-              {!guided && downloaded && (
-                <button className="link" onClick={() => done(true)}>
-                  I used outside help
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <h2>{i === 3 ? 'Select the lines in execution order.' : prompts[i]}</h2>
-              {i === 4 && (
-                <pre>
-                  counts = {'{}'}
-                  {'\n'}for key in items:{'\n'} counts[key] = ___
-                </pre>
-              )}
-              {constructed ? (
+              {task ? (
                 <>
-                  {i === 6 ? (
-                    <pre>
-                      {
-                        'for key in items:\n    if items.count(key) == 1:\n        return key\nreturn None'
-                      }
-                    </pre>
-                  ) : (
-                    <pre aria-label="Event stream">{stream.join(', ')}</pre>
-                  )}
-                  {i === 6 && (
-                    <p>
-                      Use Big O notation. Type ^ for exponents. Assume constant-size IDs and
-                      expected constant-time map operations.
-                    </p>
-                  )}
-                  {inputs.map(({ label }, k) => (
-                    <label key={label} className="trace-field">
-                      {label}
-                      <input
-                        autoComplete="off"
-                        spellCheck={false}
-                        maxLength={24}
-                        value={responses[k] ?? ''}
-                        onChange={(e) => {
-                          const next = [...responses]
-                          next[k] = e.target.value
-                          respond(next)
-                          tell('')
-                        }}
-                      />
-                    </label>
-                  ))}
-                </>
-              ) : i === 3 ? (
-                <>
-                  <ol>
-                    {order.map((n) => (
-                      <li key={n}>{blocks[n]}</li>
-                    ))}
-                  </ol>
-                  {blocks.map((x, n) => (
-                    <button
-                      className="choice-line"
-                      key={n}
-                      disabled={order.includes(n)}
-                      onClick={() => pick([...order, n])}
-                    >
-                      {x}
-                    </button>
-                  ))}
-                  <button className="link" onClick={() => pick(order.slice(0, -1))}>
-                    Undo last line
-                  </button>
+                  <p>{task.goal}</p>
+                  <pre>
+                    {task.name}({task.sample}) → {task.expected}
+                  </pre>
+                  <p>
+                    Work locally with Python 3. Replace the stub and run both commands. Additional
+                    checks are included in the file and inspectable. No code is uploaded.
+                  </p>
                 </>
               ) : (
-                options[i].map((s, n) => (
-                  <button
-                    key={s}
-                    className="choice-line"
-                    aria-pressed={answer === String(n)}
-                    onClick={() => type(String(n))}
-                  >
-                    {s}
-                  </button>
-                ))
-              )}
-              <label>
-                <input
-                  type="checkbox"
-                  checked={confidence}
-                  onChange={(e) => rate(e.target.checked)}
-                />{' '}
-                I’m confident about this answer
-              </label>
-              <p role="status">{note}</p>
-              {i === 0 && f.miss ? (
-                <button className="action" onClick={() => done()}>
-                  Walk through an example →
-                </button>
-              ) : (
-                <button
-                  className="action"
-                  disabled={
-                    constructed
-                      ? inputs.some((_, k) => !responses[k]?.trim())
-                      : i === 3
-                        ? order.length !== 4
-                        : answer === ''
-                  }
-                  onClick={check}
-                >
-                  Check answer →
-                </button>
-              )}
-              {i === 0 && !f.miss && (
-                <button
-                  className="link"
-                  onClick={() => {
-                    done(true)
-                    tell('')
-                    type('')
-                  }}
-                >
-                  Start with the worked example
-                </button>
-              )}
-              {i === 6 && (
-                <p>
-                  Explain the invariant aloud before checking. Consider a memory limit that rules
-                  out storing every distinct ID.
-                </p>
+                i !== 1 && (
+                  <>
+                    {' '}
+                    <h2>{i === 3 ? 'Select the lines in execution order.' : prompts[i]}</h2>
+                    {i === 4 && (
+                      <pre>
+                        counts = {'{}'}
+                        {'\n'}for key in items:{'\n'} counts[key] = ___
+                      </pre>
+                    )}
+                    {constructed && (
+                      <>
+                        {i === 6 ? (
+                          <pre>
+                            {
+                              'for key in items:\n    if items.count(key) == 1:\n        return key\nreturn None'
+                            }
+                          </pre>
+                        ) : (
+                          <pre className="event-line" aria-label="Event stream">
+                            {stream.join(', ')}
+                          </pre>
+                        )}
+                        {i === 6 && (
+                          <p>
+                            Use Big O notation. Type ^ for exponents. Assume constant-size IDs and
+                            expected constant-time map operations.
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </>
+                )
               )}
             </>
           )}
-        </>
-      )}
+        </div>
+        <div className="answer-page">
+          {waiting ? (
+            <>
+              <p>
+                Browser questions · {f.reasoningRetry ? 'reasoning needed a retry' : 'completed'}.
+                Python passes are self-reported, never verified here.
+              </p>
+              <p>
+                First unique ·{' '}
+                {f.first === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
+                <br />
+                {f.pairing && (
+                  <>
+                    Build logs ·{' '}
+                    {f.pairing === 'reported'
+                      ? 'independent pass (self-report)'
+                      : 'guided practice'}
+                    <br />
+                  </>
+                )}
+                {f.pairing ? 'Order reconciliation' : 'Build logs'} ·{' '}
+                {f.transfer === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
+              </p>
+              <p>
+                {f.reviewed
+                  ? f.count
+                    ? 'Correct on first recall.'
+                    : 'Recall needed a retry.'
+                  : 'Retention is still unknown.'}{' '}
+                Next recall · {new Date(f.due!).toLocaleString()}
+              </p>
+              <p>
+                Stretch · Design a deduplicator for incident IDs that preserves arrival order. What
+                would you keep in memory, and how would you test repeated IDs?
+              </p>
+              <a href="#Projects">Apply this to a project →</a>
+            </>
+          ) : (
+            <>
+              {i === 1 ? (
+                <>
+                  <Stream />
+                  <button className="action" onClick={() => done()}>
+                    Try a trace →
+                  </button>
+                </>
+              ) : task ? (
+                <>
+                  <button
+                    className="link"
+                    onClick={() => {
+                      download(starter(index), task.name + '.py')
+                      set({ frequency: { ...f, downloaded: true } })
+                    }}
+                  >
+                    Download Python + tests ↓
+                  </button>
+                  <pre>
+                    python {task.name}.py{'\n'}python {task.name}.py --check
+                  </pre>
+                  <button
+                    className="link"
+                    aria-expanded={help}
+                    onClick={() => {
+                      if (!help) set({ frequency: { ...f, guided: true } })
+                      openHelp(!help)
+                    }}
+                  >
+                    Get help · counts as guided practice
+                  </button>
+                  {help && (
+                    <div className="hint-sheet">
+                      {task.hints
+                        .slice(0, 1 + hint)
+                        .map((s, k) => (k === 4 ? <pre key={k}>{s}</pre> : <p key={k}>{s}</p>))}
+                      {hint < 4 && (
+                        <button className="link" onClick={() => reveal(hint + 1)}>
+                          {hint === 3 ? 'Show complete solution' : 'Next hint'}
+                        </button>
+                      )}
+                      {i === 5 && <Stream />}
+                    </div>
+                  )}
+                  <p>
+                    After both local runs pass, report your result. The browser cannot verify Python
+                    execution.{!downloaded && ' Download the file to start or resume.'}
+                  </p>
+                  <button className="action" disabled={!downloaded} onClick={() => done(!!guided)}>
+                    {guided ? 'Passed with guidance' : 'Passed independently'}
+                  </button>
+                  {!guided && downloaded && (
+                    <button className="link" onClick={() => done(true)}>
+                      I used outside help
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  {constructed ? (
+                    <>
+                      {inputs.map(({ label }, k) => (
+                        <label key={label} className="trace-field">
+                          {label}
+                          <input
+                            autoComplete="off"
+                            spellCheck={false}
+                            maxLength={24}
+                            value={responses[k] ?? ''}
+                            onChange={(e) => {
+                              const next = [...responses]
+                              next[k] = e.target.value
+                              respond(next)
+                              tell('')
+                            }}
+                          />
+                        </label>
+                      ))}
+                    </>
+                  ) : i === 3 ? (
+                    <>
+                      <ol>
+                        {order.map((n) => (
+                          <li key={n}>{blocks[n]}</li>
+                        ))}
+                      </ol>
+                      {blocks.map((x, n) => (
+                        <button
+                          className="choice-line"
+                          key={n}
+                          disabled={order.includes(n)}
+                          onClick={() => pick([...order, n])}
+                        >
+                          {x}
+                        </button>
+                      ))}
+                      <button className="link" onClick={() => pick(order.slice(0, -1))}>
+                        Undo last line
+                      </button>
+                    </>
+                  ) : (
+                    options[i].map((s, n) => (
+                      <button
+                        key={s}
+                        className="choice-line"
+                        aria-pressed={answer === String(n)}
+                        onClick={() => type(String(n))}
+                      >
+                        {s}
+                      </button>
+                    ))
+                  )}
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={confidence}
+                      onChange={(e) => rate(e.target.checked)}
+                    />{' '}
+                    I’m confident about this answer
+                  </label>
+                  <p role="status">{note}</p>
+                  {i === 0 && f.miss ? (
+                    <button className="action" onClick={() => done()}>
+                      Walk through an example →
+                    </button>
+                  ) : (
+                    <button
+                      className="action"
+                      disabled={
+                        constructed
+                          ? inputs.some((_, k) => !responses[k]?.trim())
+                          : i === 3
+                            ? order.length !== 4
+                            : answer === ''
+                      }
+                      onClick={check}
+                    >
+                      Check answer →
+                    </button>
+                  )}
+                  {i === 0 && !f.miss && (
+                    <button
+                      className="link"
+                      onClick={() => {
+                        done(true)
+                        tell('')
+                        type('')
+                      }}
+                    >
+                      Start with the worked example
+                    </button>
+                  )}
+                  {i === 6 && (
+                    <details>
+                      <summary>Reasoning notes</summary>
+                      <p>
+                        Explain the invariant aloud before checking. Consider a memory limit that
+                        rules out storing every distinct ID.
+                      </p>
+                    </details>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </article>
   )
 }

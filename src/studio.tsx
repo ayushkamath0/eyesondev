@@ -314,6 +314,16 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
   return (
     <>
       <div className="day-grid focus-home">
+        <div className="date-line">
+          <span>Today</span>
+          <time>
+            {new Date(now).toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </time>
+        </div>
         <section className="ritual">
           <div className="ritual-copy">
             {career || destination ? (
@@ -325,7 +335,7 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                     : 'Project workshop'}
               </div>
             ) : freshGuest ? (
-              <div className="studio-eyebrow">Learn as a guest · No key required</div>
+              <div className="studio-eyebrow">Guest session · No key required</div>
             ) : (
               <div className="studio-eyebrow">
                 <Icon name="code" size={19} />{' '}
