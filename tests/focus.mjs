@@ -95,8 +95,22 @@ try {
       await choose(n)
       await submit()
     }
+    const trace = async (recall = false) => {
+      const ids = (await l('.interview pre').innerText()).split(', ')
+      const unique = ids.filter((x) => ids.indexOf(x) === ids.lastIndexOf(x))
+      const answers = [
+        unique[0] ?? 'NONE',
+        String(new Set(ids).size - (recall ? unique.length : 0)),
+        ...(recall
+          ? []
+          : [ids.slice(0, -1).find((x, _, a) => a.indexOf(x) === a.lastIndexOf(x)) ?? 'NONE']),
+      ]
+      for (const [k, a] of answers.entries()) await p.locator('.trace-field input').nth(k).fill(a)
+    }
+    await trace()
     if (w === 390) {
-      await check(0)
+      await l('.trace-field input').fill('wrong')
+      await submit()
       await submit()
       await shot('model')
       await click('.stream button:last-child')
@@ -106,7 +120,7 @@ try {
       await submit()
       await check(0)
     } else {
-      await check(1)
+      await submit()
     }
     await p.getByText('First unique event', { exact: true }).waitFor()
     await click('.interview .split a:last-child')
@@ -114,20 +128,30 @@ try {
     await p.reload()
     await click('.ritual .action')
     await p.getByText('First unique event', { exact: true }).waitFor()
-    for (const i of [0, 1]) {
+    for (const i of [0, 1, 2]) {
+      assert.ok(await l('.interview .action').isDisabled())
       const pending = p.waitForEvent('download')
       await p.getByText(/Download Python/).click()
       const dl = await pending
       assert.equal(fs.readFileSync(await dl.path(), 'utf8'), starter(i))
       if (i === 0 && w === 390) {
-        await click('.interview summary')
+        await p.getByText(/Get help/).click()
         await p.getByText('Passed with guidance').waitFor()
         await p.reload()
         await p.getByText('Passed with guidance').waitFor()
+        assert.ok(await l('.interview .action').isEnabled())
       }
       await shot('code' + i)
       await submit()
-      if (i === 0) await check(2)
+      if (i === 0) {
+        for (const [k, a] of ['4', 'O(n^2)', 'O(n)', 'O(k)', 'A'].entries())
+          await p.locator('.trace-field input').nth(k).fill(a)
+        await submit()
+        await p.getByText(/Sorting changes/).waitFor()
+        await p.locator('.trace-field input').last().fill('Z')
+        await shot('debug')
+        await submit()
+      }
     }
     await p.getByText('Session complete').waitFor()
     await shot('finish')
@@ -137,7 +161,9 @@ try {
     await p.clock.setFixedTime(new Date((await stored()).due + 1000))
     await go('Briefing')
     await click('.ritual .action')
-    await check(1)
+    assert.equal((await stored()).transfer, 'reported')
+    await trace(true)
+    await submit()
     await p.getByText('Session complete').waitFor()
     assert.equal((await stored()).count, 1)
     await go('Discover')

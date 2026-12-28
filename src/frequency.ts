@@ -1,18 +1,23 @@
 export const pathNames = [
-  'Choose a strategy',
+  'Check your foundations',
   'See the counts',
   'Trace a stream',
   'Put the steps in order',
   'Complete the update',
   'First unique event',
   'Defend your approach',
-  'Transfer to build logs',
+  'Transfer across workflows',
   'Recall without notes',
 ]
 export type Frequency = {
   step: number
   guided: boolean
   first?: 'practice' | 'reported'
+  pairing?: 'practice' | 'reported'
+  downloaded?: boolean
+  placed?: boolean
+  scaffolded?: boolean
+  reasoningRetry?: boolean
   transfer?: 'practice' | 'reported'
   due?: number
   reviewed?: number
@@ -24,12 +29,23 @@ export const fresh: Frequency = { step: 0, guided: false }
 export const reviewDay = 86400000
 export function progression(f: Frequency, now: number, assisted = false): Frequency {
   const record = f.guided || assisted ? 'practice' : 'reported'
+  if (f.downloaded) f = { ...f, downloaded: false }
   switch (f.step) {
     case 0:
-      return { ...f, step: f.miss ? 1 : 5, guided: false, miss: false }
+      return f.placed && !f.miss && !assisted
+        ? { ...f, step: 5 }
+        : { ...f, step: 1, scaffolded: true, miss: false }
     case 5:
-      return { ...f, first: record, step: 6, guided: false }
+      return {
+        ...f,
+        first: f.scaffolded || !f.placed ? 'practice' : record,
+        step: 6,
+        guided: false,
+      }
+    case 6:
+      return { ...f, step: 7, reasoningRetry: !!f.miss, miss: false, guided: false }
     case 7:
+      if (!f.pairing) return { ...f, pairing: record, guided: false }
       return { ...f, transfer: record, step: 8, guided: false, due: now + reviewDay }
     case 8: {
       if (!f.due || now < f.due) return f
@@ -45,6 +61,33 @@ export function progression(f: Frequency, now: number, assisted = false): Freque
     default:
       return { ...f, step: f.step + 1, guided: false, miss: false }
   }
+}
+// Prompt variants are for practice, not secret tests.
+export function probe(seed: number, recall = false) {
+  const labels = ['A', 'B', 'C', 'D', 'E'].map((_, i) => 'ABCDE'[(i + seed) % 5])
+  const ids = ['012031', '0101232', '001221', '0123143', '0123024', '01230132'][
+    Math.floor(seed / 5) % 6
+  ]
+  const stream = Array.from(ids, (n) => labels[Number(n)])
+  const once = stream.find((x) => stream.filter((y) => x === y).length === 1)
+  const questions = [
+    { label: 'First ID occurring exactly once (or NONE)', value: once ?? 'NONE' },
+    {
+      label: recall ? 'How many IDs occur at least twice?' : 'How many distinct IDs?',
+      value: String(
+        [...new Set(stream)].filter((x) => !recall || stream.filter((y) => x === y).length >= 2)
+          .length,
+      ),
+    },
+  ]
+  if (!recall)
+    questions.push({
+      label:
+        'If the last event were removed, which ID would be first to occur exactly once (or NONE)?',
+      value:
+        stream.slice(0, -1).find((x, _, arr) => arr.indexOf(x) === arr.lastIndexOf(x)) ?? 'NONE',
+    })
+  return { stream, questions }
 }
 export const tasks = [
   {
@@ -91,6 +134,26 @@ export const tasks = [
         else:
             waiting.add(key)
     return pairs`,
+    ],
+  },
+  {
+    name: 'shortfall',
+    goal: 'A library reconciles a day of orders (+ID) and cancellations (-ID), in any order. Return the total number of cancellations with no matching order for the same ID. Match each order at most once. IDs are nonempty and case-sensitive.',
+    sample: "['-red','+blue','-red','+red']",
+    expected: '1',
+    tests:
+      "[([],0),(['-x','+x'],0),(['+x','+x','-y','-y'],2),(['-R','+r'],1),(['-ab','+a','-ab','+ab','-z'],2),(['+z','+z'],0),(['-a','-a','+a','-b','+b','-b'],2)]",
+    hints: [
+      'Can an order for one ID cover a different ID?',
+      'The final balance matters more than arrival order.',
+      'Strip only the first sign. A surplus in one bucket must not erase a deficit in another.',
+      'Add one per order and subtract one per cancellation by ID. Sum the magnitudes of negative totals.',
+      `def shortfall(items):
+    balance = {}
+    for event in items:
+        key = event[1:]
+        balance[key] = balance.get(key, 0) + (1 if event[0] == '+' else -1)
+    return sum(-v for v in balance.values() if v < 0)`,
     ],
   },
 ]

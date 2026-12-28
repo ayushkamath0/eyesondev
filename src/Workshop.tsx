@@ -1,6 +1,17 @@
 import { Iris } from './Iris'
 import { useRef, useState } from 'react'
-import { download, fields, markdown, startDraft, type Draft, type Field } from './drafts.ts'
+import {
+  artifacts,
+  editDraft,
+  reviewPlan,
+  toggleArtifact,
+  download,
+  fields,
+  markdown,
+  startDraft,
+  type Draft,
+  type Field,
+} from './drafts.ts'
 import type { Story } from './rank.ts'
 import { Art } from './icons'
 import { FinishProject } from './Wins'
@@ -144,11 +155,44 @@ export function Workshop({
                 placeholder={key === 'tech' ? p.stack : examples[key]}
                 onChange={(e) => {
                   warn('')
-                  persist({ ...d, values: { ...values, [key]: e.target.value } })
+                  persist(editDraft(d, key, e.target.value))
                 }}
               />
             </label>
           ))}
+          {(step === 3 || step === 4) && (
+            <section className="plan-review">
+              <h2>{d.reviewed ? 'Scope reviewed' : 'Check milestones and success tests'}</h2>
+              {d.reviewed ? (
+                <p role="status">You reviewed the current plan. Artifact checks are separate.</p>
+              ) : (
+                <>
+                  <p>
+                    {d.changed?.includes('audience')
+                      ? 'Audience changed. Which action must the new user finish unaided?'
+                      : 'What can your user do after the last milestone?'}
+                  </p>
+                  <p>
+                    Which step could break your constraint “{values.constraint}”? What input and
+                    expected result would expose it?
+                  </p>
+                  {step === 3 ? (
+                    <button
+                      className="link"
+                      disabled={!values.milestones.trim() || !values.check.trim()}
+                      onClick={() => persist(reviewPlan(d))}
+                    >
+                      I reviewed both against this scope
+                    </button>
+                  ) : (
+                    <button className="link" onClick={() => move(3)}>
+                      Review plan and prior evidence
+                    </button>
+                  )}
+                </>
+              )}
+            </section>
+          )}
           {step === 4 && (
             <>
               <h2>{values.name}</h2>
@@ -177,6 +221,29 @@ export function Workshop({
                 The export includes the source link and original suggestion separately. No ownership
                 claim is made.
               </p>
+              <details className="build-evidence">
+                <summary>Build evidence · {d.evidence?.length ?? 0} reported</summary>
+                <p>
+                  Unchecked items are planned. A check records your report only. No repository or
+                  test has been independently verified.
+                </p>
+                {!!d.previousEvidence?.length && (
+                  <p>
+                    Reported for a previous scope · {d.previousEvidence.join(', ')}. Recheck before
+                    counting these here.
+                  </p>
+                )}
+                {artifacts.map((item) => (
+                  <label key={item}>
+                    <input
+                      type="checkbox"
+                      checked={!!d.evidence?.includes(item)}
+                      onChange={() => persist(toggleArtifact(d, item))}
+                    />
+                    {item}
+                  </label>
+                ))}
+              </details>
               <FinishProject draft={d} />
             </>
           )}

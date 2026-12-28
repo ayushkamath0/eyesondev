@@ -684,6 +684,31 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 </button>
                 <h2>Why now</h2>
                 <p>{p.reason}</p>
+                <details>
+                  <summary>Is this project a good fit?</summary>
+                  <p>
+                    {[
+                      'Backend engineering · Show that your client handles a changing API. Start with HTTP requests and list traversal.',
+                      'Performance engineering · Separate a regression from noisy timings. Start with Python functions and basic statistics.',
+                      'Developer tooling · Explain which diagnostics changed between builds. Start with TypeScript arrays and sets.',
+                    ][practice ? journeys.indexOf(practice) : -1] ??
+                      (a.tags.includes('Testing')
+                        ? 'Quality engineering · Turn a documented change into a reproducible regression test.'
+                        : 'Software engineering · Explain how a technical change affects a working example.')}
+                  </p>
+                  <p>
+                    Before starting, run a small example with {p.stack}. If that is unfamiliar,
+                    practice on a single fixture first.
+                  </p>
+                  <p>
+                    Skill check · Can you demonstrate {p.skills}? Use the first milestone to
+                    identify what needs practice.
+                  </p>
+                  <p>
+                    Allow {p.time} for the suggested scope with tools installed. Budget separately
+                    for unfamiliar setup and extensions.
+                  </p>
+                </details>
                 <h2>Implementation steps</h2>
                 <ol>
                   {p.steps.map((step) => (

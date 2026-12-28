@@ -4,19 +4,26 @@
 
 [![Review](https://github.com/ayushkamath0/eyesondev/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushkamath0/eyesondev/actions/workflows/ci.yml)
 
-My individual coursework became a Python, PostgreSQL and React reader. Start with **Explore project**, save the plan and check **Sources**. A failed validation or five-second deadline selects the bundled snapshot. The **2.53×** median ingestion speedup applies only to a controlled local replay.
+EyesOnDev is a guest-first developer learning studio with Iris. My individual coursework grew into a Python, PostgreSQL and React application connecting official engineering news with practice and project briefs.
 
-**Don’t just learn what’s new. Turn it into something of your own.**
+- **[Today](https://eyesondev.vercel.app/)** suggests a next session or due review. Start as a guest or set an interview goal.
+- **[Learn](https://eyesondev.vercel.app/#Learn)** includes six interactive models, guided numeric exercises and a [frequency-map interview path](https://eyesondev.vercel.app/#Interview).
+- **[Build](https://eyesondev.vercel.app/#Projects)** connects announcements to an editable plan. Save a draft in Library and export Markdown.
+- **[Discover](https://eyesondev.vercel.app/#Discover)** filters announcements from 14 publishers. A failed validation or five-second deadline selects the bundled snapshot. The **2.53×** median ingestion speedup applies only to a controlled local replay.
 
-Open [Projects](https://eyesondev.vercel.app/#Projects) for guided workshops, three runnable exercises and a five-level tutor. All three journeys work without a key. Experimental bring-your-own-key (BYOK) coaching and discovery are off by default. Shared AI is disabled.
+### Try the review version locally
 
-### Try a learning session
+After [setup](#reproduce-locally), open [Interview practice](http://127.0.0.1:4173/#Interview). Try the placement probe unaided or start with Iris and the worked stream. Implement first-unique, diagnose repeated scans, pair logs and reconcile cancellations. Download each Python 3 starter and run the printed commands **locally**. Extra cases are inspectable. The browser checks short answers only. It cannot observe execution, assistance outside the app or authorship. Python passes and project evidence are self-reports. Review intervals are scheduling heuristics. **Learning outcomes have not been measured.** [Evaluation protocol](EVALUATION.md) · [Results sheet](evaluation-results.csv)
 
-Open the [daily briefing](https://eyesondev.vercel.app/) and choose **Warm up with Iris**. Make a prediction and move the slider to test it. The six unscored models cover division, pagination, range, median, removals and symmetric difference. Assisted attempts stay separate from independent demonstrations and later recall. Choose 5, 10 or 20 minutes for a session. Visit [Learn](https://eyesondev.vercel.app/#Learn) to explore the four levels of a concept. Saved holds your practice journal and project artifacts. Guest progress stays in this browser and can be lost if site data is cleared. Hosted sign-in is disabled. The sandbox supports a restricted numeric subset of JavaScript, Python and TypeScript. It cannot run arbitrary projects. Optional BYOK has been tested with simulated provider responses only. See [learning design, optional sync and tests](ADAPTIVE.md).
+In Build, change the audience after writing a plan. Review the milestones and success tests before carrying evidence forward. Prior reports stay separate. No repository or test service is contacted. These review additions may differ from the hosted version.
+
+Guest data stays in this browser and can be lost if site data is cleared. Hosted authentication, email and shared AI are disabled. Experimental BYOK coaching is optional and has only simulated provider validation. The isolated browser sandbox supports a restricted numeric subset of JavaScript, Python and TypeScript, separate from local interview files. No key is needed for any of the three guided sandbox journeys. [Learning design, optional sync and tests](ADAPTIVE.md)
+
+### Earlier interface captures
 
 [Daytime briefing](evidence/iris-day.png) · [Night briefing](evidence/iris-night.png) · [Mobile](evidence/iris-mobile.png) · [Visual warm-up](evidence/iris-warmup.png)
 
-After [setup](#reproduce-locally), open [Projects](http://127.0.0.1:4173/#Projects). Choose **Count every page**, then **Explore project** and **Make it yours**. In **Open sandbox**, run the starter. Inspect the 23-item case and ask the tutor a question. Return to the workshop to shape a different use case, save it and export the brief. Two more journeys cover Python benchmark data and TypeScript diagnostics.
+After [setup](#reproduce-locally), open [Build](http://127.0.0.1:4173/#Projects). Choose **Count every page**, then **Explore project** and **Make it yours**. In **Open sandbox**, run the starter. Inspect the 23-item case and ask the tutor a question. Return to the workshop to shape a different use case, save it and export the brief. Two more journeys cover Python benchmark data and TypeScript diagnostics.
 
 [Learning architecture and tests](LEARNING.md) · [Privacy and optional AI](PRIVACY.md)
 
@@ -40,7 +47,7 @@ EyesOnDev collects release and engineering links from 14 publisher feeds. Use **
 |---|---|---|
 | ![Mobile briefing](evidence/briefing-390.png) | ![Go briefing](evidence/dark-390.png) | ![Project detail](evidence/project-390.png) |
 
-**Local verification** · See [adaptive checks](ADAPTIVE.md#local-verification) and [reader tests](LEARNING.md#reproduction). The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Saved opens the saved snapshot and identifies the original source.
+**Local verification** · See [adaptive checks](ADAPTIVE.md#local-verification) and [reader tests](LEARNING.md#reproduction). The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Library opens the saved snapshot and identifies the original source.
 
 ## Architecture
 

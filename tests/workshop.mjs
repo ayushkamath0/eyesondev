@@ -35,15 +35,42 @@ try {
     await p.locator('#name').fill('Club release report')
     await p.locator('#check').fill('Identify three lost rows')
     await p.evaluate(() => window.scrollTo(0, 0))
+    await p.getByText(/I reviewed both/).click()
     await p.screenshot({ path: 'validation/workshop-' + width + '.png' })
     await p.getByText('Attribution →').click()
+    await p.locator('.build-evidence summary').click()
+    await p.getByLabel('Runnable tests', { exact: true }).check()
+    await p.getByLabel(/I built my version/).check()
+    await p.getByText('Mark project complete', { exact: true }).click()
+    await p.getByText('Reopen project', { exact: true }).waitFor()
+    await p.reload()
+    await p.locator('.build-evidence summary').click()
+    assert.equal(await p.getByLabel('Runnable tests', { exact: true }).isChecked(), true)
+    await p.getByText('Previous', { exact: true }).click()
+    await p.locator('#milestones').fill('Audit the fixture')
+    await p.getByText(/I reviewed both/).click()
+    await p.getByText('Previous', { exact: true }).click()
+    await p.locator('#constraint').fill('No network')
+    await p.getByText('Project brief →').click()
+    await p.getByText(/Check milestones and success tests/).waitFor()
+    assert.equal(await p.locator('#milestones').inputValue(), 'Audit the fixture')
+    await p.screenshot({ path: 'validation/scope-' + width + '.png', fullPage: true })
+    await p.getByText(/I reviewed both/).click()
+    await p.getByText('Attribution →').click()
+    await p.locator('.build-evidence summary').click()
+    assert.equal(await p.getByLabel('Runnable tests', { exact: true }).isChecked(), false)
+    await p.getByText('Mark project complete', { exact: true }).waitFor()
+    await p.getByLabel('README', { exact: true }).check()
+    await p.screenshot({ path: 'validation/evidence-' + width + '.png', fullPage: true })
     const next = p.waitForEvent('download')
     await p.getByText(/Export Markdown/).click()
     const content = readFileSync(await (await next).path(), 'utf8')
     assert.ok(
       content.includes('Identify three lost rows') &&
         content.includes('https://') &&
-        content.includes('My decisions'),
+        content.includes('My decisions') &&
+        content.includes('README · Self-reported') &&
+        content.includes('No network'),
     )
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width)
     await p.close()

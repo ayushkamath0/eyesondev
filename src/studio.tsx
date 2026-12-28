@@ -255,7 +255,12 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
   const done = !review && s.passed === 4
   const length = active?.length ?? duration(data.time ?? p.survey?.time)
   const timeIndex = minutes.indexOf(length)
-  const draft = work.find((d) => !data.finished[d.story.url])
+  const draft = work.find(
+    (d) =>
+      !data.finished[d.story.url] ||
+      data.finished[d.story.url] < (d.revisedAt ?? 0) ||
+      d.reviewed === false,
+  )
   const subject = draft?.story ?? journeys[c.track]
   const project = '#Workshop|' + encodeURIComponent(subject.url) + '|Briefing'
   const fresh = {

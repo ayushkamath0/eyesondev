@@ -15,7 +15,35 @@ export const fields = {
   check: 'Measurable success criteria',
 }
 export type Field = keyof typeof fields
-export type Draft = { story: Story; step: number; values: Record<Field, string> }
+export const artifacts = [
+  'Working repository',
+  'Runnable tests',
+  'Reproducible setup',
+  'README',
+  'Architecture decisions',
+  'Known limitations',
+  'Demo (optional)',
+] as const
+type Artifact = (typeof artifacts)[number]
+const context = [
+  'problem',
+  'audience',
+  'scope',
+  'constraint',
+  'tech',
+  'difference',
+  'angle',
+] as Field[]
+export type Draft = {
+  changed?: Field[]
+  reviewed?: boolean
+  revisedAt?: number
+  previousEvidence?: Artifact[]
+  evidence?: Artifact[]
+  story: Story
+  step: number
+  values: Record<Field, string>
+}
 export function startDraft(story: Story): Draft {
   const p = story.project!
   return {
@@ -36,6 +64,27 @@ export function startDraft(story: Story): Draft {
     },
   }
 }
+export function editDraft(d: Draft, key: Field, value: string): Draft {
+  if (d.values[key] === value) return d
+  const next = { ...d, values: { ...d.values, [key]: value } }
+  if (context.includes(key) || key === 'milestones' || key === 'check') {
+    next.reviewed = false
+    next.revisedAt = Date.now()
+    if (d.evidence?.length) {
+      next.previousEvidence = Array.from(new Set([...(d.previousEvidence ?? []), ...d.evidence]))
+      next.evidence = []
+    }
+    next.changed = Array.from(new Set([...(d.changed ?? []), key]))
+  }
+  return next
+}
+export function reviewPlan(d: Draft): Draft {
+  return { ...d, reviewed: true, changed: [] }
+}
+export function toggleArtifact(d: Draft, item: Artifact): Draft {
+  const list = d.evidence ?? []
+  return { ...d, evidence: list.includes(item) ? list.filter((x) => x !== item) : [...list, item] }
+}
 export const storage = 'eyes.workshop.v1'
 export function restore(raw: string | null): Draft[] {
   try {
@@ -48,6 +97,20 @@ export function restore(raw: string | null): Draft[] {
           Number.isInteger(d.step) &&
           d.step >= 0 &&
           d.step <= 4 &&
+          (d.revisedAt === undefined || Number.isFinite(d.revisedAt)) &&
+          (d.reviewed === undefined || typeof d.reviewed === 'boolean') &&
+          (d.changed === undefined ||
+            (Array.isArray(d.changed) &&
+              d.changed.length <= Object.keys(fields).length &&
+              d.changed.every((k: Field) => Object.hasOwn(fields, k)))) &&
+          (d.previousEvidence === undefined ||
+            (Array.isArray(d.previousEvidence) &&
+              d.previousEvidence.length <= artifacts.length &&
+              d.previousEvidence.every((x: Artifact) => artifacts.includes(x)))) &&
+          (d.evidence === undefined ||
+            (Array.isArray(d.evidence) &&
+              d.evidence.length <= artifacts.length &&
+              d.evidence.every((x: Artifact) => artifacts.includes(x)))) &&
           Object.keys(fields).every(
             (k) => typeof d.values?.[k] === 'string' && d.values[k].length <= 2000,
           ),
@@ -84,6 +147,17 @@ export function markdown(d: Draft) {
       part('milestones'),
       part('goals'),
       part('check'),
+      d.reviewed
+        ? 'Scope reviewed by learner.'
+        : 'Review milestones and tests against the latest scope. Prior evidence may be stale.',
+      '## Build evidence',
+      'No artifacts independently verified. Checks are learner reports, not mastery.',
+      artifacts
+        .map((x) => '- ' + x + ' · ' + (d.evidence?.includes(x) ? 'Self-reported' : 'Planned'))
+        .join('\n'),
+      ...(d.previousEvidence?.length
+        ? ['Earlier scope (self-reported only): ' + d.previousEvidence.join(', ')]
+        : []),
       '## Source inspiration',
       escape(s.source + ' · ' + s.title) + '\n\n' + s.url,
       s.generated

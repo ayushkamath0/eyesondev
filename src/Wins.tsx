@@ -130,7 +130,7 @@ export function FinishProject({ draft }: { draft: Draft }) {
   const { data, set, signed } = useStudio()
   const url = draft.story.url
   const [ready, mark] = useState(false)
-  const done = !!data.finished[url]
+  const done = !!data.finished[url] && data.finished[url] >= (draft.revisedAt ?? 0)
   return (
     <section className="finish-project">
       {done ? (
@@ -139,7 +139,11 @@ export function FinishProject({ draft }: { draft: Draft }) {
             <Confetti />
             <Iris mood="proud" className="companion" />
             <div>
-              <b>From idea to working project</b>
+              <b>
+                {draft.reviewed === false
+                  ? 'Previous scope marked complete'
+                  : 'Build marked complete'}
+              </b>
               <p>{draft.values.name} · You marked the build complete.</p>
             </div>
           </div>
@@ -164,7 +168,7 @@ export function FinishProject({ draft }: { draft: Draft }) {
           </label>
           <button
             className="action"
-            disabled={!ready}
+            disabled={!ready || draft.reviewed === false}
             onClick={() => {
               if (data.sound) chime()
               set({ finished: { ...data.finished, [url]: Date.now() } })
@@ -196,7 +200,12 @@ export function Library({ p, work }: { p: Progress; work: Draft[] }) {
   const badges = awards(p)
   const built = badges.filter((b) => b.a.kind === 5)
   const recalls = badges.length - built.length
-  const projects = work.filter((d) => data.finished[d.story.url])
+  const projects = work.filter(
+    (d) =>
+      data.finished[d.story.url] &&
+      data.finished[d.story.url] >= (d.revisedAt ?? 0) &&
+      d.reviewed !== false,
+  )
   const days = new Set(p.log.map((a) => new Date(a.at).toDateString()))
   const labs = signed
     ? []
@@ -280,7 +289,13 @@ export function Library({ p, work }: { p: Progress; work: Draft[] }) {
             <div className="artifact" key={d.story.url}>
               <span>
                 {d.values.name || d.story.title} ·{' '}
-                {data.finished[d.story.url] ? 'Complete' : d.step === 4 ? 'Brief ready' : 'Draft'}
+                {d.reviewed === false
+                  ? 'Review scope'
+                  : data.finished[d.story.url] && data.finished[d.story.url] >= (d.revisedAt ?? 0)
+                    ? 'Complete'
+                    : d.step === 4
+                      ? 'Brief ready'
+                      : 'Draft'}
               </span>
               <button className="link" onClick={() => download(markdown(d), 'project-brief.md')}>
                 Export Markdown ↓

@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { Iris } from './Iris'
 import { useStudio } from './studio'
-import { fresh, progression, starter, tasks, pathNames, detect } from './frequency'
+import { fresh, probe, progression, starter, tasks, pathNames, detect } from './frequency'
 import { download } from './drafts'
 
 export function Tags({ apply }: { apply: (tags: string[]) => void }) {
@@ -140,72 +140,81 @@ export function Interview() {
     [hint, reveal] = useState(0)
   const [confidence, rate] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
-  const task = i === 5 ? tasks[0] : i === 7 ? tasks[1] : undefined
+  const index = i === 5 ? 0 : f.pairing ? 2 : 1
+  const task = i === 5 || i === 7 ? tasks[index] : undefined
+  const [seed] = useState(() => Math.floor(Math.random() * 30))
+  const [responses, respond] = useState<string[]>([])
+  const [help, openHelp] = useState(false)
+  const downloaded = f.downloaded
+  const guided = f.guided || (i === 5 && (!f.placed || f.scaffolded))
+  const { stream, questions } = probe((seed + (f.count ?? 0) * 7) % 30, i === 8)
+  const constructed = i === 0 || i === 8 || i === 6
+  const inputs =
+    i === 6
+      ? [
+          { label: 'How many full-list count calls on A, B, A, B?', value: '4' },
+          { label: 'Worst case time for n items', value: 'O(N²)' },
+          { label: 'Expected time with one counting pass and one lookup pass', value: 'O(N)' },
+          { label: 'Extra space for that map with k distinct IDs', value: 'O(K)' },
+          { label: 'Which ID should be returned for Z, B, B, A?', value: 'Z' },
+        ]
+      : questions
   const waiting = i === 8 && !!f.due && f.due > now
-  const recall = (f.count ?? 0) % 3
-  const prompts = [
-    'A service records login IDs in order. Which approach finds the earliest ID that occurs only once in the whole log?',
-    '',
-    'Trace A, B, A, C, B. Which ID occurs exactly once?',
-    '',
-    'Fill the gap to count every key, including repeats.',
-    '',
-    'Why can this solve first-unique in expected linear time?',
-    '',
-    [
-      'From memory, which value is the first singleton in x, z, z, y, x, w?',
-      'How many disjoint same-label pairs can be made from p, q, p, p, q, p?',
-      'Which strategy preserves first occurrence order when removing duplicates?',
-    ][recall],
-  ]
+  const prompts: Record<number, string> = {
+    0: 'Read the stream in arrival order. Work without notes to skip the walkthrough.',
+    2: 'Trace A, B, A, C, B. Which ID occurs exactly once?',
+    4: 'Fill the gap to count every key, including repeats.',
+    6: 'This passes small tests. Why does it slow down on repeated IDs?',
+    8: 'Reconstruct the result without notes.',
+  }
   const options: Record<number, string[]> = {
-    0: [
-      'Return the first ID you see',
-      'Count all IDs, then scan the input for a total of one',
-      'Sort the IDs and return the first singleton',
-    ],
     2: ['A', 'B', 'C'],
     4: ['counts.get(key, 0) + 1', 'counts[key] + 1', '1'],
-    6: [
-      'Two passes require quadratic time',
-      'A set preserves every frequency in constant space',
-      'Each count reflects the prefix seen. Two passes use expected O(n) time and O(k) space for k distinct IDs.',
-    ],
-    8: [
-      ['z', 'y', 'w'],
-      ['2', '4', '3'],
-      [
-        'Sort, then remove adjacent repeats',
-        'Append only previously unseen IDs while scanning',
-        'Remove every repeated ID',
-      ],
-    ][recall],
   }
-  const correct = [1, 0, 2, 0, 0, 0, 2, 0, [1, 2, 1][recall]][i]
+  const correct = i === 2 ? 2 : 0
   const done = (assisted = false) => {
-    const next = progression(f, Date.now(), assisted)
+    const next = progression(
+      i === 0 ? { ...f, placed: !assisted && !f.miss } : f,
+      Date.now(),
+      assisted,
+    )
     set({ frequency: next, intent: 'Interviews' })
     tell('')
     pick([])
     type('')
     reveal(0)
+    openHelp(false)
+
+    respond([])
     rate(false)
     requestAnimationFrame(() => heading.current?.focus())
   }
   const check = () => {
-    const ok = i === 3 ? order.join('') === '1320' : +answer === correct
+    const normalize = (v: string) => v.toUpperCase().replace(/\s/g, '').replace('^2', '²')
+    const wrong = inputs.findIndex((q, k) => normalize(responses[k] ?? '') !== q.value)
+    const ok = constructed
+      ? wrong === -1
+      : i === 3
+        ? order.join('') === '1320'
+        : +answer === correct
     if (!ok) {
       set({ frequency: { ...f, miss: true } })
       tell(
         (confidence ? 'You were confident. Check the counterexample. ' : '') +
           [
-            'A later occurrence can disqualify the first ID. Sorting loses arrival order. Try the walkthrough.',
+            'Let’s trace the totals together. Watch what changes when an ID returns.',
             '',
             'Cross out both copies of A and B.',
             'Initialize before counting. Scan in arrival order only after every count is known. Undo the last line or rebuild your order.',
             'What value does a missing key have before its first occurrence?',
             '',
-            'A second pass adds n operations. It does not multiply the first pass.',
+            [
+              'Does the loop stop if every ID repeats?',
+              'Each count reads the entire input. Multiply by the number of calls.',
+              'Are the two passes nested or consecutive?',
+              'How many keys must be stored?',
+              'Sorting changes the order. Check the original stream.',
+            ][wrong],
             '',
             'Track the total and the order separately. Try again.',
           ][i],
@@ -216,13 +225,15 @@ export function Interview() {
   }
   const explain = [
     '',
-    'You chose a strategy. See why order matters.',
+    'See why order matters.',
     'Now trace a different stream.',
     'Rebuild the algorithm from its parts.',
     'The order works. Complete the update.',
     'Your next test is a Python implementation.',
     'The local result is self-reported. Check the reasoning.',
-    'Try a different problem without looking back.',
+    f.pairing
+      ? 'New context. Decide what state to keep before you code.'
+      : 'Try a different problem without looking back.',
     '',
   ][i]
   return (
@@ -244,17 +255,33 @@ export function Interview() {
           mood={waiting ? 'proud' : note ? 'encouraging' : task ? 'thoughtful' : 'curious'}
         />
         <h1 ref={heading} tabIndex={-1}>
-          {waiting ? 'Session complete' : pathNames[i]}
+          {waiting
+            ? 'Session complete'
+            : i === 7
+              ? f.pairing
+                ? 'Reconcile orders'
+                : 'Pair build logs'
+              : pathNames[i]}
         </h1>
       </div>
       {waiting ? (
         <>
-          <p>Strategy and complexity checked in the browser. Coding outcomes are your reports.</p>
+          <p>
+            Browser questions · {f.reasoningRetry ? 'reasoning needed a retry' : 'completed'}.
+            Python passes are self-reported, never verified here.
+          </p>
           <p>
             First unique ·{' '}
             {f.first === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
             <br />
-            Transfer ·{' '}
+            {f.pairing && (
+              <>
+                Build logs ·{' '}
+                {f.pairing === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
+                <br />
+              </>
+            )}
+            {f.pairing ? 'Order reconciliation' : 'Build logs'} ·{' '}
             {f.transfer === 'reported' ? 'independent pass (self-report)' : 'guided practice'}
           </p>
           <p>
@@ -274,9 +301,11 @@ export function Interview() {
       ) : (
         <>
           <p role="status">
-            {i === 5 && !f.miss && !f.guided
-              ? 'You can try the implementation now. Opening help records guided practice.'
-              : explain}
+            {i === 5 && !guided
+              ? 'Try this without help. Opening a hint records guided practice.'
+              : i === 5
+                ? 'The walkthrough, help or an earlier placement applies. This counts as guided practice.'
+                : explain}
           </p>
           {i === 1 ? (
             <>
@@ -292,39 +321,52 @@ export function Interview() {
                 {task.name}({task.sample}) → {task.expected}
               </pre>
               <p>
-                Work locally with Python 3. Replace the stub and run both commands. Six extra checks
-                are included in the file and inspectable. No code is uploaded.
+                Work locally with Python 3. Replace the stub and run both commands. Additional
+                checks are included in the file and inspectable. No code is uploaded.
               </p>
               <button
                 className="link"
-                onClick={() => download(starter(i === 5 ? 0 : 1), task.name + '.py')}
+                onClick={() => {
+                  download(starter(index), task.name + '.py')
+                  set({ frequency: { ...f, downloaded: true } })
+                }}
               >
                 Download Python + tests ↓
               </button>
               <pre>
                 python {task.name}.py{'\n'}python {task.name}.py --check
               </pre>
-              <details
-                onToggle={(e) => {
-                  if (e.currentTarget.open) set({ frequency: { ...f, guided: true } })
+              <button
+                className="link"
+                aria-expanded={help}
+                onClick={() => {
+                  if (!help) set({ frequency: { ...f, guided: true } })
+                  openHelp(!help)
                 }}
               >
-                <summary>Get help · counts as guided practice</summary>
-                {task.hints
-                  .slice(0, 1 + hint)
-                  .map((s, k) => (k === 4 ? <pre key={k}>{s}</pre> : <p key={k}>{s}</p>))}
-                {hint < 4 && (
-                  <button className="link" onClick={() => reveal(hint + 1)}>
-                    {hint === 3 ? 'Show complete solution' : 'Next hint'}
-                  </button>
-                )}
-                {i === 5 && <Stream />}
-              </details>
-              <p>After all seven cases pass, record how you solved it.</p>
-              <button className="action" onClick={() => done(!!f.guided)}>
-                {f.guided ? 'Passed with guidance' : 'Passed independently'}
+                Get help · counts as guided practice
               </button>
-              {!f.guided && (
+              {help && (
+                <div>
+                  {task.hints
+                    .slice(0, 1 + hint)
+                    .map((s, k) => (k === 4 ? <pre key={k}>{s}</pre> : <p key={k}>{s}</p>))}
+                  {hint < 4 && (
+                    <button className="link" onClick={() => reveal(hint + 1)}>
+                      {hint === 3 ? 'Show complete solution' : 'Next hint'}
+                    </button>
+                  )}
+                  {i === 5 && <Stream />}
+                </div>
+              )}
+              <p>
+                After both local runs pass, report your result. The browser cannot verify Python
+                execution.{!downloaded && ' Download the file to start or resume.'}
+              </p>
+              <button className="action" disabled={!downloaded} onClick={() => done(!!guided)}>
+                {guided ? 'Passed with guidance' : 'Passed independently'}
+              </button>
+              {!guided && downloaded && (
                 <button className="link" onClick={() => done(true)}>
                   I used outside help
                 </button>
@@ -339,7 +381,42 @@ export function Interview() {
                   {'\n'}for key in items:{'\n'} counts[key] = ___
                 </pre>
               )}
-              {i === 3 ? (
+              {constructed ? (
+                <>
+                  {i === 6 ? (
+                    <pre>
+                      {
+                        'for key in items:\n    if items.count(key) == 1:\n        return key\nreturn None'
+                      }
+                    </pre>
+                  ) : (
+                    <pre aria-label="Event stream">{stream.join(', ')}</pre>
+                  )}
+                  {i === 6 && (
+                    <p>
+                      Use Big O notation. Type ^ for exponents. Assume constant-size IDs and
+                      expected constant-time map operations.
+                    </p>
+                  )}
+                  {inputs.map(({ label }, k) => (
+                    <label key={label} className="trace-field">
+                      {label}
+                      <input
+                        autoComplete="off"
+                        spellCheck={false}
+                        maxLength={24}
+                        value={responses[k] ?? ''}
+                        onChange={(e) => {
+                          const next = [...responses]
+                          next[k] = e.target.value
+                          respond(next)
+                          tell('')
+                        }}
+                      />
+                    </label>
+                  ))}
+                </>
+              ) : i === 3 ? (
                 <>
                   <ol>
                     {order.map((n) => (
@@ -388,7 +465,13 @@ export function Interview() {
               ) : (
                 <button
                   className="action"
-                  disabled={i === 3 ? order.length !== 4 : answer === ''}
+                  disabled={
+                    constructed
+                      ? inputs.some((_, k) => !responses[k]?.trim())
+                      : i === 3
+                        ? order.length !== 4
+                        : answer === ''
+                  }
                   onClick={check}
                 >
                   Check answer →
@@ -398,12 +481,12 @@ export function Interview() {
                 <button
                   className="link"
                   onClick={() => {
-                    set({ frequency: { ...f, step: 1 }, intent: 'Interviews' })
+                    done(true)
                     tell('')
                     type('')
                   }}
                 >
-                  Start with the model
+                  Start with the worked example
                 </button>
               )}
               {i === 6 && (

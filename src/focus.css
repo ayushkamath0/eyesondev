@@ -245,3 +245,45 @@
     padding-left: 12px;
   }
 }
+
+.interview .trace-field {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  cursor: default;
+}
+.trace-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.plan-review,
+.build-evidence {
+  margin-block: 24px;
+  padding-block: 16px;
+  border-top: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.build-evidence summary,
+.build-evidence label {
+  cursor: pointer;
+  min-height: 44px;
+}
+.build-evidence label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.build-evidence input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}

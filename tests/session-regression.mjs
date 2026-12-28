@@ -42,21 +42,27 @@ try {
     assert.doesNotMatch(updated, /Resume session/)
     await p.screenshot({ path: dir + 'edited' + width + '.png' })
     await go('Interview')
-    await l('.choice-line').focus()
-    await p.keyboard.press('ArrowDown')
-    await p.keyboard.press('Tab')
-    await p.keyboard.press('Enter')
-    await p.keyboard.press('Tab')
-    await p.keyboard.press('Tab')
+    const ids = (await l('.interview pre').innerText()).split(', ')
+    await l('.trace-field input').focus()
+    for (const a of [
+      ids.find((x) => ids.indexOf(x) === ids.lastIndexOf(x)) ?? 'NONE',
+      String(new Set(ids).size),
+      ids.slice(0, -1).find((x, _, a) => a.indexOf(x) === a.lastIndexOf(x)) ?? 'NONE',
+    ]) {
+      await p.keyboard.type(a)
+      await p.keyboard.press('Tab')
+    }
     await p.keyboard.press('Tab')
     await p.keyboard.press('Enter')
     await p.getByText('First unique event', { exact: true }).waitFor()
     fs.writeFileSync(dir + 'tree' + width + '.txt', await l('main').ariaSnapshot())
-    await l('.interview summary').click()
+    await p.getByText(/Get help/).click()
     for (let k = 0; k < 3; k++) await p.getByText('Next hint').click()
     assert.equal(await p.getByText(/def first_unique/).count(), 0)
     await p.getByText('Show complete solution').click()
     await p.getByText(/def first_unique/).waitFor()
+    await p.reload()
+    await p.getByText('Passed with guidance').waitFor()
     console.log(width, 'paused assistance, closed goal edit, keyboard, hint gate passed')
     await p.close()
   }
