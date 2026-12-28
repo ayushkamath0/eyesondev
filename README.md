@@ -12,6 +12,8 @@ Open [Projects](https://eyesondev.vercel.app/#Projects) for guided workshops, th
 
 ### Try the local demo in a minute
 
+**Review branch** · Open [Learn](http://127.0.0.1:4173/#Learn) for a skippable survey, three learning paths, independent code checks and spaced reviews. Guest mode needs no service, AI or account. See [learning design, optional sync and tests](ADAPTIVE.md).
+
 After [setup](#reproduce-locally), open [Projects](http://127.0.0.1:4173/#Projects). Choose **Count every page**, then **Explore project** and **Make it yours**. In **Open sandbox**, run the starter. Inspect the 23-item case and ask the tutor a question. Return to the workshop to shape a different use case, save it and export the brief. Two more journeys cover Python benchmark data and TypeScript diagnostics.
 
 [Learning architecture and tests](LEARNING.md) · [Privacy and optional AI](PRIVACY.md)
@@ -36,7 +38,7 @@ EyesOnDev collects release and engineering links from 14 publisher feeds. Use **
 |---|---|---|
 | ![Mobile briefing](evidence/briefing-390.png) | ![Go briefing](evidence/dark-390.png) | ![Project detail](evidence/project-390.png) |
 
-**Local verification** · 19 PostgreSQL pipeline tests and 24 Node tests passed. The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Saved opens the browser snapshot and identifies the original source. Bookmarks stay on the device.
+**Local verification** · See [adaptive checks](ADAPTIVE.md#local-verification) and [reader tests](LEARNING.md#reproduction). The [browser smoke test](tests/smoke.mjs) simulates a late edition, unsafe data and a lost connection. If a project disappears while its article remains, Saved opens the saved snapshot and identifies the original source.
 
 ## Architecture
 
@@ -44,7 +46,7 @@ EyesOnDev collects release and engineering links from 14 publisher feeds. Use **
 
 The Python worker overlaps network waits across the [publisher registry](publishers.json). PostgreSQL stores canonical links, metadata digests and conditional HTTP validators. Each source commits its changes and validator together. A revision check rejects stale responses from competing workers. The reader runs from static files, so browsing does not wake the database.
 
-The React and TypeScript client ranks stories by three points per matching interest, one for matching project difficulty and up to two for freshness with a 14-day half-life. **For you** gives each publisher one turn per round, counting the featured plan. Within each round, a headline adjustment favors security, releases and practical guides over promotions and prereleases. **Why this?** shows the preference score and adjustment. **Latest** orders by publication date. Preferences and saved snapshots stay in browser storage.
+The React and TypeScript client ranks stories by three points per matching interest, one for matching project difficulty and up to two for freshness with a 14-day half-life. **For you** gives each publisher one turn per round, counting the featured plan. Within each round, a headline adjustment favors security, releases and practical guides over promotions and prereleases. **Why this?** shows the preference score and adjustment. **Latest** orders by publication date. Guest preferences and saved snapshots stay in browser storage.
 
 Ten hand-selected plans map to specific announcements, including a paired AI evaluation, a Python performance history, a TypeScript compiler comparison and a Next.js bundler migration. A rule creates a regression project when two consecutive Rust patch releases appear together. Other entries link directly to the publisher. These plans, the workshop, the exercises and local hints require no API. The optional Groq integration uses one personal key per explicit request. It selects constrained plan components or a coaching angle. It cannot write executable tests or replace the reference answers. No shared model key is deployed.
 

@@ -153,8 +153,18 @@ function initial(c: Challenge) {
     return c.starter
   }
 }
-export function Lab({ c, skill, back }: { c: Challenge; skill: string; back: () => void }) {
-  const [code, setCode] = useState(() => initial(c)),
+export function Lab({
+  c,
+  skill,
+  back,
+  privateSession,
+}: {
+  c: Challenge
+  skill: string
+  back: () => void
+  privateSession: boolean
+}) {
+  const [code, setCode] = useState(() => (privateSession ? c.starter : initial(c))),
     [status, setStatus] = useState(''),
     [busy, setBusy] = useState(false)
   const [result, setResult] = useState<Run>()
@@ -186,6 +196,11 @@ export function Lab({ c, skill, back }: { c: Challenge; skill: string; back: () 
     }
   }
   function save() {
+    if (privateSession) {
+      download(program(c, code), c.id + '.' + ext(c))
+      setStatus('Code downloaded privately. Code never syncs.')
+      return
+    }
     try {
       localStorage.setItem('eyes.code.' + c.id, code)
       setStatus('Saved on this device')

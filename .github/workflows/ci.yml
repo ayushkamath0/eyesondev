@@ -24,7 +24,7 @@ jobs:
           export PGBIN="$(pg_config --bindir)"
           python localdb.py start
           trap 'python localdb.py stop' EXIT
-          python -m unittest -v test_pipeline
+          python -m unittest -v test_pipeline test_accounts
       - run: npm test
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
@@ -33,3 +33,5 @@ jobs:
       - run: node tests/workshop.mjs
       - run: node tests/isolation.mjs
       - run: node tests/learning.mjs
+      - run: node tests/study.mjs
+      - run: node tests/accounts.mjs

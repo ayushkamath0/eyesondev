@@ -25,8 +25,12 @@ import {
 } from './rank.ts'
 import notice from '../public/rust-license.txt?raw'
 import './style.css'
+import './study.css'
+import { Learning } from './Study'
+import { useAccount } from './Account'
+import { loadProgress, preference, progressKey } from './progress'
 
-const pages = ['Briefing', 'Projects', 'Saved', 'Sources']
+const pages = ['Briefing', 'Projects', 'Learn', 'Saved', 'Sources']
 const cc = 'https://creativecommons.org/licenses/by/4.0/'
 const label = (s: Story) => s.headline || s.title
 const day = (date: string) =>
@@ -141,16 +145,24 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   const [cache, setCache] = useState(loadCache)
   const articles = withIdeas(edition.articles, cache)
   const [reader, update] = useState(load),
-    { prefs, dark, saved } = reader
+    { dark, saved } = reader
+  const [progress, saveProgress] = useState(loadProgress)
+  const prefs = preference(reader.prefs, progress.survey)
   const [storageError, warn] = useState(false)
   const [latest, setLatest] = useState(false),
     [filter, setFilter] = useState('All publishers'),
     [category, setCategory] = useState('All categories'),
     [count, setCount] = useState(10)
   const [work, setWork] = useState(drafts)
+  const account = useAccount({ reader, work, progress }, (data) => {
+    update(data.reader)
+    setWork(data.work)
+    saveProgress(data.progress)
+  })
   function saveDraft(d: Draft) {
     const next = [d, ...work.filter((v) => v.story.url !== d.story.url)]
     setWork(next)
+    if (account.signed) return true
     try {
       localStorage.setItem(storage, JSON.stringify(next))
       return true
@@ -194,13 +206,15 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   }, [])
   useLayoutEffect(() => {
     document.body.classList.toggle('dark', dark)
+    if (account.signed) return
     try {
       localStorage.setItem('eyes.reader.v1', JSON.stringify(reader))
+      localStorage.setItem(progressKey, JSON.stringify(progress))
       warn(false)
     } catch {
       warn(true)
     }
-  }, [reader])
+  }, [reader, progress, account.signed])
   const mounted = useRef(false)
   useLayoutEffect(() => {
     document.title = document.querySelector('h1')?.textContent + ' · EyesOnDev'
@@ -503,8 +517,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         </button>
         {archived && (
           <p className="status">
-            Saved snapshot from this browser · {a.source} · Original article published{' '}
-            {day(a.published)}. This project is absent from the current edition.
+            Saved snapshot {account.signed ? 'from your account' : 'from this browser'} · {a.source}{' '}
+            · Original article published {day(a.published)}. This project is absent from the current
+            edition.
           </p>
         )}
         <div className="columns">
@@ -517,6 +532,15 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             </div>
             <h1>{build ? p.name : label(a)}</h1>
             <p className="intro">{build ? p.pitch : a.summary}</p>
+            {practice ? (
+              <div>
+                <a className="study-link" href={'#Study|' + journeys.indexOf(practice) * 2 + '|0'}>
+                  Explore prerequisites · {challengeFor(practice)?.language} →
+                </a>
+              </div>
+            ) : (
+              <p className="small">No guided curriculum for this story yet.</p>
+            )}
             {build ? (
               <>
                 <button className="action" onClick={() => go('Workshop', a)}>
@@ -640,10 +664,33 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   }
   function contents() {
     switch (page) {
+      case 'Setup':
+      case 'Method':
+      case 'Learn':
+      case 'Study':
+        return (
+          <Learning
+            key={route}
+            page={page}
+            slug={slug}
+            stage={origin}
+            progress={progress}
+            save={saveProgress}
+            work={work}
+            open={(dest, i) => go(dest, journeys[i])}
+            account={account.panel}
+          />
+        )
       case 'Lab': {
         const c = lessons.find((l) => encodeURIComponent(l.url) === slug)
         return c && selected ? (
-          <Lab key={c.id} c={c} skill={prefs.level} back={() => go('Workshop', selected)} />
+          <Lab
+            privateSession={account.signed}
+            key={c.id}
+            c={c}
+            skill={prefs.level}
+            back={() => go('Workshop', selected)}
+          />
         ) : (
           heading('Exercise unavailable', 'Choose a practice journey in Projects.')
         )
@@ -653,6 +700,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           const source = (draft?.story ?? selected)!
           return (
             <Workshop
+              signed={account.signed}
               key={source.url}
               story={source}
               draft={draft}
@@ -670,10 +718,13 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           <>
             {heading(
               'Your interests',
-              'Choose what to follow. Your selections change the order of stories and projects on this device.',
+              'Choose what to follow. Your selections and learning preferences affect story and project order.',
             )}
+            <a className="study-link" href="#Setup">
+              Edit learning preferences →
+            </a>
             <Profile
-              prefs={prefs}
+              prefs={reader.prefs}
               apply={(v) => {
                 update({ ...reader, prefs: v })
                 setLatest(false)
@@ -695,6 +746,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             {resume()}
             <section className="journeys">
               <h2>Try a learning journey</h2>
+              <a className="study-link" href="#Learn">
+                Check prerequisites and plan a study session →
+              </a>
               <p>
                 Start with the source, shape a project and run four local tests. No key required.
               </p>
@@ -717,7 +771,12 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       case 'Saved':
         return (
           <>
-            {heading('Saved', 'Your articles and projects stay in this browser.')}
+            {heading(
+              'Saved',
+              account.signed
+                ? 'Sync to keep your saved articles and projects.'
+                : 'Your articles and projects stay in this browser.',
+            )}
             {resume()}
             {saved.length ? (
               saved.map((v) => {
@@ -829,6 +888,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         </div>
       </header>
       <main className="wrap" tabIndex={-1}>
+        {account.bar}
         {bundled && (
           <p role="status" className="status">
             Bundled snapshot · The requested edition could not be loaded or validated.
@@ -849,7 +909,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             Stale data · Some feeds are overdue. Check source dates {arrow}
           </button>
         )}
-        {contents()}
+        <div key={account.epoch} className="reader-body">
+          {contents()}
+        </div>
       </main>
       <footer>
         <div className="wrap split">

@@ -27,6 +27,7 @@ const examples: Partial<Record<Field, string>> = {
   difference: 'Change the workflow, audience or way you measure success.',
 }
 export function Workshop({
+  signed,
   story,
   draft,
   save,
@@ -34,13 +35,16 @@ export function Workshop({
   practice,
 }: {
   practice?: () => void
+  signed: boolean
   story: Story
   draft?: Draft
   save: (d: Draft) => boolean
   back: () => void
 }) {
   const [d, set] = useState(() => draft ?? startDraft(story))
-  const [status, report] = useState(draft ? 'Resumed on this device' : 'No draft yet')
+  const [status, report] = useState(
+    draft ? (signed ? 'Account draft' : 'Resumed on this device') : 'No draft yet',
+  )
   const [error, warn] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   const { step, values, story: s } = d,
@@ -48,7 +52,11 @@ export function Workshop({
   function persist(next: Draft) {
     set(next)
     report(
-      save(next) ? 'Draft saved on this device' : 'Storage unavailable. Export before leaving.',
+      save(next)
+        ? signed
+          ? 'Draft in session. Sync before leaving.'
+          : 'Draft saved on this device'
+        : 'Storage unavailable. Export before leaving.',
     )
   }
   function move(next: number) {
@@ -97,8 +105,9 @@ export function Workshop({
           )}
           {step === 1 && (
             <p>
-              Use your own experience. These answers stay in this browser. Leave out personal
-              details and secrets.
+              Use your own experience.{' '}
+              {signed ? 'Sync includes this text.' : 'Guest answers stay in this browser.'} Leave
+              out personal details and secrets.
             </p>
           )}
           {step === 2 && (

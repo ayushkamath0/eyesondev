@@ -24,8 +24,10 @@ const bootstrap = readFileSync(new URL('./src/frame.js', import.meta.url), 'utf8
   '\n',
 )
 const hash = createHash('sha256').update(bootstrap).digest('base64')
+const study = process.env.VITE_STUDY_ORIGIN
+if (study) assert.match(study, /^https:\/\/[a-z0-9]{20}\.supabase\.co$/)
 const security = {
-  'Content-Security-Policy': `default-src 'self'; script-src 'self' 'sha256-${hash}'; frame-src 'self'; worker-src blob:; connect-src 'self' https://api.groq.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+  'Content-Security-Policy': `default-src 'self'; script-src 'self' 'sha256-${hash}'; frame-src 'self'; worker-src blob:; connect-src 'self' https://api.groq.com${study ? ' ' + study : ''}; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',

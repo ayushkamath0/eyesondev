@@ -1,6 +1,14 @@
 # Learning data and AI controls
 
-The reader, editor, tests, drafts, exports and five-level tutor work without AI or a login. No analytics or new backend service is included. The static host still receives ordinary asset requests. Opening a publisher or policy link visits that site.
+The reader, editor, tests, drafts, exports and five-level tutor work without AI or a login. No analytics are included. The static host still receives ordinary asset requests. Opening a publisher or policy link visits that site.
+
+## Optional learning accounts
+
+`eyes.study.v1` holds guest survey choices and attempt metadata including time, question identifier, confidence, assistance and result. Quiz answers, private explanations and independent code are not saved in that log. The guest reader and workshop keys below remain separate.
+
+If configured, signing in takes you to GitHub via Supabase. These providers receive login and connection information. A temporary verifier lives in session storage during the redirect. Account sessions stay in memory until sign-out, expiry or reload. No model keys are synced or saved. [Provider session behavior](https://supabase.com/docs/guides/auth/sessions) means an issued access token may remain valid until expiry after sign-out. Use a trusted browser.
+
+Choose whether to merge guest progress. Sync uploads preferences, saved article and project snapshots, workshop text and attempt history. Synced drafts include all fields you wrote. Never enter credentials in draft fields. Saved project snapshots may include suggested project text. No sandbox code, tutor exchanges, private explanations or key inputs are included. Account editor saves download code locally. Sync manually before leaving. Account deletion removes the Supabase login and profile. It leaves GitHub, guest storage and downloaded files intact. Provider retention policies can apply to service logs or backups. See [sync and conflict behavior](ADAPTIVE.md#optional-sync-setup).
 
 ## Local data
 

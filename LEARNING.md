@@ -1,5 +1,7 @@
 # From briefing to practice
 
+The [learning desk](ADAPTIVE.md) adds prerequisite paths, independent checks, spaced review and optional manual account sync to the original three journeys described here. The release results below are historical.
+
 The [Projects page](https://eyesondev.vercel.app/#Projects) offers three local learning journeys. Experimental BYOK is optional. Shared AI is disabled.
 
 | Original announcement | Exercise and outcome | Example |
@@ -34,7 +36,7 @@ flowchart LR
   G -.optional BYOK.-> J
 ```
 
-No database migration, new runtime dependency, server execution, live code evaluation, account or background model job. The six-hour schedule and publication workflow are unchanged. Browser storage is the only new persistence. Previous Git revisions remain usable with their original keys.
+Guest mode requires no database migration, new runtime dependency, server execution, account or background model job. The six-hour schedule is unchanged. Optional account sync uses a separate Supabase project. Previous Git revisions remain usable with their original guest keys.
 
 **Discovery** keeps curated and deterministic plans. For eligible technical headlines up to 45 days old, the selector offers up to three distinct publishers at a time. The model combines a deliverable, language and edge case from finite sets. The client rejects unknown or extra fields and duplicate plan names, then builds a hypothetical exercise from local text and the actual source. This limits unsupported claims and unsafe links. A classifier may miss relevant announcements or suggest an imperfect match. If no recent item qualifies, the reader still works.
 
