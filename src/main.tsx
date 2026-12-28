@@ -1,3 +1,4 @@
+import { Interview } from './Interview'
 import { publishers, names, categories, publisherLabel } from './publishers.ts'
 import { loadEdition, validStory } from './edition.ts'
 import { Discover } from './Assist'
@@ -550,6 +551,56 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             }}
           />
         </div>
+        <div className="rail">
+          {['For you', 'Following', 'Latest', 'Saved'].map((l) => (
+            <button
+              key={l}
+              className={'tab ' + (mode === l ? 'selected' : '')}
+              aria-pressed={mode === l}
+              aria-label={l === 'Saved' ? 'Saved stories' : l}
+              onClick={() => {
+                feed(l)
+                setLatest(l === 'Latest')
+                setCount(10)
+              }}
+            >
+              {l}
+            </button>
+          ))}
+          <button
+            className="link quick-filter"
+            aria-pressed={category === 'AI & ML'}
+            onClick={() => selectCategory(category === 'AI & ML' ? 'All categories' : 'AI & ML')}
+          >
+            {category === 'AI & ML' ? 'Clear AI filter' : 'AI & ML'}
+          </button>
+          <select
+            aria-label="Filter category"
+            value={category}
+            onChange={(e) => selectCategory(e.target.value)}
+          >
+            {['All categories', ...categories].map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter publisher"
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value)
+              setCount(10)
+            }}
+          >
+            {[
+              'All publishers',
+              ...names.filter(
+                (n) => category === 'All categories' || publishers[n].category === category,
+              ),
+            ].map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </div>
         {!!picks.length && feature(picks)}
         <section>
           <div className="section split">
@@ -562,64 +613,16 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                     ? 'Saved stories'
                     : 'More to read'}
             </h2>
-            <div className="rail">
-              {['For you', 'Following', 'Latest', 'Saved'].map((l) => (
-                <button
-                  key={l}
-                  className={'tab ' + (mode === l ? 'selected' : '')}
-                  aria-pressed={mode === l}
-                  aria-label={l === 'Saved' ? 'Saved stories' : l}
-                  onClick={() => {
-                    feed(l)
-                    setLatest(l === 'Latest')
-                    setCount(10)
-                  }}
-                >
-                  {l}
-                </button>
-              ))}
-              <button
-                className="link quick-filter"
-                aria-pressed={category === 'AI & ML'}
-                onClick={() =>
-                  selectCategory(category === 'AI & ML' ? 'All categories' : 'AI & ML')
-                }
-              >
-                {category === 'AI & ML' ? 'Clear AI filter' : 'AI & ML'}
-              </button>
-              <select
-                aria-label="Filter category"
-                value={category}
-                onChange={(e) => selectCategory(e.target.value)}
-              >
-                {['All categories', ...categories].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Filter publisher"
-                value={filter}
-                onChange={(e) => {
-                  setFilter(e.target.value)
-                  setCount(10)
-                }}
-              >
-                {[
-                  'All publishers',
-                  ...names.filter(
-                    (n) => category === 'All categories' || publishers[n].category === category,
-                  ),
-                ].map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </div>
           </div>
           <div className="feed">{remaining.slice(0, count).map(row)}</div>
           {!remaining.length && (
             <p className="empty">
               <Iris mood="thoughtful" className="companion" />
-              {mode === 'Following' ? (
+              {search.trim() ? (
+                <button className="link" onClick={() => query('')}>
+                  No matching stories. Clear search
+                </button>
+              ) : mode === 'Following' ? (
                 <a href="#Interests">Choose publishers to follow in Settings.</a>
               ) : mode === 'Saved' ? (
                 <a href="#Saved">See your library for saved snapshots from earlier editions.</a>
@@ -644,7 +647,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       <>
         <button className="back link" onClick={() => go(back)}>
           <Icon name="left" />
-          Back to {back.toLowerCase()}
+          Back to {titleFor(back).toLowerCase()}
         </button>
         {archived && (
           <p className="status">
@@ -797,6 +800,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   }
   function contents() {
     switch (page) {
+      case 'Interview':
+        return <Interview />
       case 'Summary':
         return <Summary p={progress} />
       case 'Setup':
@@ -1043,7 +1048,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 aria-current={
                   page === n ||
                   (n === 'Discover' && ['Article', 'Why', 'Sources'].includes(page)) ||
-                  (n === 'Learn' && ['Setup', 'Study', 'Method', 'Summary'].includes(page)) ||
+                  (n === 'Learn' &&
+                    ['Setup', 'Study', 'Method', 'Summary', 'Interview'].includes(page)) ||
                   (n === 'Projects' && ['Project', 'Workshop', 'Lab'].includes(page))
                     ? 'page'
                     : undefined

@@ -212,6 +212,8 @@ export function useAccount(snapshot: Snapshot, install: (data: Snapshot) => void
       {controls}
       <span role="status">{message}</span>
     </section>
+  ) : message ? (
+    <p role="status">{message}</p>
   ) : null
   const panel = (
     <section>
@@ -219,7 +221,7 @@ export function useAccount(snapshot: Snapshot, install: (data: Snapshot) => void
       <p>
         {session
           ? 'Sync manually before switching devices. Signing out or reloading clears the account session. Sandbox code and AI keys never sync.'
-          : 'Guest work stays in this browser. Optional sync includes your settings, saved projects, workshop text and checks. Leave secrets out of drafts.'}
+          : 'Guest work stays in this browser. Optional sync covers the original survey, saved projects, workshop text and numeric checks. Interview records and studio options stay local to a guest or account session. Leave secrets out of drafts.'}
       </p>
       {!session &&
         (available && config ? (
@@ -231,7 +233,6 @@ export function useAccount(snapshot: Snapshot, install: (data: Snapshot) => void
             Account sync is not configured here. Every path works offline in the portable edition.
           </p>
         ))}
-      {!session && <p role="status">{message}</p>}
     </section>
   )
   return { signed, bar, panel, epoch }

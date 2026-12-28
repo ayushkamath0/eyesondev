@@ -1,3 +1,4 @@
+import { type Frequency, pathNames } from './frequency'
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
 import { concepts, levels, kinds } from './curriculum'
 import { journeys } from './lessons'
@@ -16,6 +17,11 @@ type Visit = {
   closed: boolean
 }
 type Studio = {
+  assistedPrompts?: string[]
+  frequency?: Frequency
+  intent?: string
+  role?: string
+  sql?: boolean
   time?: number
   motion: boolean
   sound: boolean
@@ -42,6 +48,14 @@ function load(signed: boolean): Studio {
         data &&
         data.finished &&
         data.solutions &&
+        (!data.assistedPrompts || Array.isArray(data.assistedPrompts)) &&
+        (!data.frequency ||
+          (Number.isInteger(data.frequency.step) &&
+            data.frequency.step >= 0 &&
+            data.frequency.step <= 8 &&
+            Number.isInteger(data.frequency.count ?? 0) &&
+            (data.frequency.count ?? 0) >= 0 &&
+            (data.frequency.step !== 8 || Number.isFinite(data.frequency.due)))) &&
         (!data.visit || (concepts[data.visit.concept] && Array.isArray(data.visit.ids)))
       )
         return { ...base, ...data }
@@ -215,7 +229,26 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
       : stats[v.concept].passed === Number(v.stage))
       ? v
       : undefined
-  const freshGuest = !p.survey && !p.log.length && !active && !p.skipped
+  const f = data.frequency
+  const inQueue = !!f?.due && now >= f.due
+  const waiting = !!f?.due && !inQueue
+  const career =
+    !active &&
+    !due.length &&
+    (inQueue ||
+      (!waiting &&
+        (data.intent === 'Interviews' ||
+          (!!f && !data.intent) ||
+          (!data.intent && p.survey?.experience === 'Working developer'))))
+  const destination =
+    active || due.length || career
+      ? ''
+      : data.intent === 'Current'
+        ? 'Discover'
+        : data.intent === 'Portfolio' || (waiting && (!data.intent || data.intent === 'Interviews'))
+          ? 'Projects'
+          : ''
+  const freshGuest = !career && !destination && !p.survey && !p.log.length && !active && !p.skipped
   const c = active ? concepts[active.concept] : next
   const s = stats[c.id]
   const review = active ? active.stage === 'review' : due[0]?.id === c.id
@@ -235,6 +268,14 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
   }
   const current = active ?? fresh
   const launch = () => {
+    if (career) {
+      location.hash = 'Interview'
+      return
+    }
+    if (destination) {
+      location.hash = destination === 'Projects' && draft ? project : destination
+      return
+    }
     if (freshGuest) {
       location.hash = 'Setup'
       return
@@ -270,7 +311,15 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
       <div className="day-grid focus-home">
         <section className="ritual">
           <div className="ritual-copy">
-            {freshGuest ? (
+            {career || destination ? (
+              <div className="studio-eyebrow">
+                {career
+                  ? 'Interview practice · Frequency maps'
+                  : destination === 'Discover'
+                    ? 'Official sources'
+                    : 'Project workshop'}
+              </div>
+            ) : freshGuest ? (
               <div className="studio-eyebrow">Learn as a guest · No key required</div>
             ) : (
               <div className="studio-eyebrow">
@@ -288,17 +337,37 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                 </span>
               </div>
             )}
-            <h1>{task}</h1>
+            <h1>
+              {career
+                ? pathNames[f?.step ?? 0]
+                : destination === 'Discover'
+                  ? 'Catch up with your stack.'
+                  : destination
+                    ? 'Build something you can explain.'
+                    : task}
+            </h1>
             <p>
-              {freshGuest
-                ? 'Pick a real announcement, practice the idea behind it, then build a project you can explain.'
-                : done
-                  ? 'Build a project around a problem you care about.'
-                  : prompts[c.id]}
+              {career
+                ? inQueue
+                  ? 'Revisit the strategy without notes to check what stuck.'
+                  : (data.role ?? 'Software') +
+                    ' interviews · Identify one-off failures in a stream of repeated events.'
+                : destination
+                  ? (waiting
+                      ? 'Recall scheduled for ' + new Date(f!.due!).toLocaleDateString() + '. '
+                      : '') +
+                    (destination === 'Discover'
+                      ? 'Compare announcements from the publishers you follow.'
+                      : 'Turn one announcement into a small, testable deliverable.')
+                  : freshGuest
+                    ? 'Pick a real announcement, practice the idea behind it, then build a project you can explain.'
+                    : done
+                      ? 'Build a project around a problem you care about.'
+                      : prompts[c.id]}
             </p>
             <div className="session-row">
               <div>
-                {!done && !freshGuest && (
+                {!destination && !done && !freshGuest && (
                   <div className="session-settings">
                     {!active ? (
                       <div role="group" className="durations" aria-label="Study session length">
@@ -318,11 +387,30 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                         {length} min · {active.ids.length} checks so far
                       </span>
                     )}
-                    <small role="status">{note}</small>
+                    <small role="status">
+                      {career
+                        ? length === 5
+                          ? 'One focused step'
+                          : 'Pause at any step · Coding may take longer'
+                        : note}
+                    </small>
                   </div>
                 )}
                 <button className="action" onClick={launch}>
-                  {cta} <span aria-hidden="true">→</span>
+                  {career
+                    ? inQueue
+                      ? 'Start review'
+                      : f
+                        ? 'Continue practice'
+                        : 'Start placement'
+                    : destination === 'Discover'
+                      ? 'Browse news'
+                      : destination
+                        ? draft
+                          ? 'Resume project'
+                          : 'Choose a project'
+                        : cta}{' '}
+                  <span aria-hidden="true">→</span>
                 </button>
                 {freshGuest && (
                   <a className="link" href="#Learn">
@@ -358,7 +446,9 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                       : 'curious'
               }
             />
-            {!freshGuest && !done && <Experiment key={c.id} id={c.id} launch={launch} cta={cta} />}
+            {!destination && !career && !freshGuest && !done && (
+              <Experiment key={c.id} id={c.id} launch={launch} cta={cta} />
+            )}
           </div>
         </section>
         <aside className="desk-side">
@@ -366,13 +456,22 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
             <summary>Weekly progress</summary>
             <Calendar p={p} />
           </details>
-          <a href={due.length ? '#Study|' + due[0].id + '|review' : '#Learn'}>
+          <a
+            href={
+              inQueue ? '#Interview' : due.length ? '#Study|' + due[0].id + '|review' : '#Learn'
+            }
+          >
             <span className="desk-symbol">
               <Glyph name="review" />
             </span>
             <div>
-              <strong>{due.length ? due.length + ' ready to review' : '0 reviews due'}</strong>
-              <small>{due.length ? due[0].name : 'All clear for today'}</small>
+              <strong>
+                {due.length + Number(inQueue)}{' '}
+                {due.length + Number(inQueue) === 1 ? 'review' : 'reviews'} due
+              </strong>
+              <small>
+                {inQueue ? 'Frequency maps' : due.length ? due[0].name : 'All clear for today'}
+              </small>
             </div>
             <span className="outward" aria-hidden="true">
               ↗

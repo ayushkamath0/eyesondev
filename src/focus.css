@@ -103,3 +103,145 @@
     padding-block: 24px 0;
   }
 }
+
+.interview,
+.interview-link {
+  padding: clamp(16px, 3vw, 36px);
+  border-radius: var(--round);
+  background: var(--wash);
+  margin: 24px auto;
+}
+.interview-link {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.interview-link h2,
+.interview-link p {
+  margin: 6px 0;
+}
+.interview {
+  max-width: 44rem;
+  display: grid;
+  gap: 16px;
+}
+.interview h1 {
+  font-size: var(--section);
+  letter-spacing: -0.035em;
+}
+.interview h2 {
+  font-size: var(--sub);
+}
+.interview progress {
+  width: 100%;
+  height: 10px;
+}
+.interview .prompt .iris {
+  width: 72px;
+}
+.interview .action {
+  justify-self: start;
+}
+.interview pre {
+  white-space: pre-wrap;
+  background: var(--field);
+  padding: 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.interview .choice-line,
+.stream button {
+  padding: 12px 16px;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  text-align: left;
+}
+.stream {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.interview button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--reverse);
+}
+.interview label,
+.interview summary,
+.survey summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.interview [role='status']:empty {
+  display: none;
+}
+.interview .choice-line:disabled {
+  background: var(--surface);
+  color: var(--muted);
+}
+.interview .link {
+  justify-self: start;
+}
+.survey textarea,
+.survey input[type='file'] {
+  max-width: 100%;
+  display: block;
+  color: var(--ink);
+  background: var(--field);
+  font: inherit;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.survey textarea {
+  width: 100%;
+}
+@media (max-width: 36rem) {
+  .interview .prompt {
+    gap: 8px;
+  }
+  .interview .prompt .iris {
+    width: 48px;
+  }
+  .interview .choice-line {
+    padding: 10px;
+  }
+}
+
+.survey label[hidden] {
+  display: none;
+}
+.survey details label,
+.survey details .link {
+  display: block;
+  margin-top: 12px;
+}
+.survey .skill-options[open] {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.find + .rail {
+  margin-bottom: 24px;
+  justify-content: flex-start;
+}
+.interview .choice-line:disabled {
+  opacity: 1;
+}
+@media (max-width: 740px) {
+  .focus-home .desk-side .week {
+    grid-column: 1/-1;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .focus-home .desk-side > a:first-of-type {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .focus-home .desk-side > a:last-of-type {
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+  }
+}

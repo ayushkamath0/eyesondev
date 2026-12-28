@@ -1,3 +1,5 @@
+import { Tags } from './Interview'
+import { skills, pathNames } from './frequency'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { concepts, levels, aims, kinds, question, type Concept } from './curriculum'
 import {
@@ -42,6 +44,9 @@ function Read({ c }: { c: Concept }) {
 }
 function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
   const studio = useStudio()
+  const [intent, choose] = useState(studio.data.intent ?? '')
+  const [role, target] = useState(studio.data.role ?? 'General software')
+  const [sql, toggle] = useState(studio.data.sql ?? false)
   const [s, set] = useState({
     ...(progress.survey ?? initial),
     time: duration(studio.data.time ?? progress.survey?.time),
@@ -52,8 +57,14 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
       onSubmit={(e) => {
         e.preventDefault()
         save({ ...progress, survey: s, skipped: false })
-        studio.set({ time: s.time, visit: undefined })
-        jump('Learn')
+        studio.set({
+          time: s.time,
+          visit: undefined,
+          intent: intent || (s.experience === 'Working developer' ? 'Interviews' : 'Coursework'),
+          role,
+          sql,
+        })
+        jump(intent === 'Current' ? 'Discover' : intent === 'Portfolio' ? 'Projects' : 'Learn')
       }}
     >
       <div className="intro-iris">
@@ -64,34 +75,87 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
         </div>
       </div>
       <h1>Shape your practice</h1>
-      <p>
-        Your level is a starting preference, not proof of mastery. Your choices sort the briefing
-        and projects and suggest a starting path. Only independent demonstrations advance a level.
-      </p>
       <fieldset>
-        <legend>What feels familiar?</legend>
+        <legend>What would help most?</legend>
         <div className="chips">
-          {['JavaScript', 'Python', 'TypeScript', 'Rust', 'APIs', 'Testing'].map((x) => (
+          {['Interviews', 'Coursework', 'Portfolio', 'New stack', 'Current'].map((key, i) => (
             <button
               type="button"
               className="topic"
-              key={x}
-              aria-pressed={s.known.includes(x)}
-              onClick={() =>
-                set({
-                  ...s,
-                  known: s.known.includes(x) ? s.known.filter((y) => y !== x) : [...s.known, x],
-                })
-              }
+              key={key}
+              aria-pressed={intent === key}
+              onClick={() => choose(key)}
             >
-              {s.known.includes(x) ? '✓ ' : '+ '}
-              {x}
+              {
+                [
+                  'Prepare for SWE interviews',
+                  'Strengthen coursework',
+                  'Build a portfolio project',
+                  'Learn a new stack',
+                  'Stay current',
+                ][i]
+              }
             </button>
           ))}
         </div>
       </fieldset>
+      <strong id="role-label">Target role</strong>
+      <div className="chips" role="group" aria-labelledby="role-label" id="roles">
+        {['General software', 'Backend', 'Frontend', 'Data'].map((r) => (
+          <button
+            key={r}
+            type="button"
+            className="topic"
+            aria-pressed={r === role}
+            onClick={() => target(r)}
+          >
+            {r}
+          </button>
+        ))}
+      </div>
+      {intent === 'Interviews' && (
+        <p>Trace in your browser. Download Python 3 for local coding tasks.</p>
+      )}
+      <details className="skill-options">
+        <summary>Skills and optional résumé matching</summary>
+        <fieldset>
+          <legend>What feels familiar?</legend>
+          <div className="chips">
+            {skills.map((x) => (
+              <button
+                type="button"
+                className="topic"
+                key={x}
+                aria-pressed={x === 'SQL' ? sql : s.known.includes(x)}
+                onClick={() =>
+                  x === 'SQL'
+                    ? toggle(!sql)
+                    : set({
+                        ...s,
+                        known: s.known.includes(x)
+                          ? s.known.filter((y) => y !== x)
+                          : [...s.known, x],
+                      })
+                }
+              >
+                {(x === 'SQL' ? sql : s.known.includes(x)) ? '✓ ' : '+ '}
+                {x}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <Tags
+          apply={(tags) => {
+            if (tags.includes('SQL')) toggle(true)
+            set((prev) => ({
+              ...prev,
+              known: [...new Set([...prev.known, ...tags.filter((x) => x !== 'SQL')])],
+            }))
+          }}
+        />
+      </details>
       <label>
-        Which skill would you like to learn?
+        Preferred language for guided practice
         <select value={s.track} onChange={(e) => set({ ...s, track: +e.target.value })}>
           {lessons.map((l, i) => (
             <option key={i} value={i}>
@@ -100,8 +164,8 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
           ))}
         </select>
       </label>
-      <label>
-        What’s your goal?
+      <label hidden={intent === 'Interviews'}>
+        Applied project interest
         <select value={s.goal} onChange={(e) => set({ ...s, goal: +e.target.value })}>
           {goals.map((g, i) => (
             <option key={i} value={i}>
@@ -128,13 +192,16 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
           ))}
         </select>
       </label>
+      <small>
+        Preferences guide suggestions. Only demonstrated work changes your skill record.
+      </small>
       <div className="learn-actions">
         <button className="action">Save preferences →</button>
         <button
           type="button"
           className="link"
           onClick={() => {
-            save({ ...progress, skipped: true })
+            if (!progress.survey) save({ ...progress, skipped: true })
             jump('Learn')
           }}
         >
@@ -185,11 +252,33 @@ export function Dashboard(props: Props) {
           <a href={visitLink(data.visit)}>Resume session · {concepts[data.visit.concept].name} →</a>
         </p>
       )}
+      <section className="interview-link">
+        <div>
+          <div className="label">Interview practice · Arrays &amp; hash maps</div>
+          <h2>Find a unique event</h2>
+          <p>
+            {data.role ?? 'Software'} · Learn to distinguish one-off incidents from recurring
+            failures in a log.
+          </p>
+        </div>
+        <a className={data.intent === 'Interviews' ? 'action' : 'link'} href="#Interview">
+          {(data.frequency?.due ?? 0) > now
+            ? 'See your recap'
+            : pathNames[data.frequency?.step ?? 0]}{' '}
+          →
+        </a>
+      </section>
       <section className="desk">
         <div>
           <div className="label">
-            {review ? 'Review due' : done ? 'Apply your skills' : 'Suggested next'} ·{' '}
-            {lessons[track].language}
+            {review
+              ? 'Review due'
+              : done
+                ? 'Apply your skills'
+                : data.intent === 'Interviews'
+                  ? 'Optional foundations'
+                  : 'Suggested next'}{' '}
+            · {lessons[track].language}
           </div>
           <h2>{done ? 'Make it yours' : next.name}</h2>
           <p>
@@ -198,7 +287,7 @@ export function Dashboard(props: Props) {
               : next.goal}
           </p>
           <button
-            className="action"
+            className={data.intent === 'Interviews' ? 'link' : 'action'}
             onClick={() =>
               done ? open('Workshop', track) : jump(route(next, review ? 'review' : s.passed))
             }
@@ -446,14 +535,15 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
       : (past.filter((a) => a.mode === mode).length + (mode === 'mix' ? 2 : 0)) % 5
   const variant = past.filter((a) => a.kind === kind).length
   const task = { c: current, level: target, mode, kind, variant } as Task
-  const [help, setHelp] = useState(false)
+  const promptId = [current.id, target, kind, variant].join('/')
+  const seen = data.assistedPrompts ?? []
+  const help = seen.includes(promptId)
   const [seed, bump] = useState(0)
   const sent = result?.a
   const promoted = sent?.mode === 'check' && st.passed > level
   const finished = visit?.closed && sent && visit.ids.includes(sent.id)
   const move = () => {
     if (sent?.mode === 'mix') mix(true)
-    setHelp(false)
     report(undefined)
     bump((n) => n + 1)
   }
@@ -590,8 +680,9 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
               key={[seed, current.id, level, kind, variant].join('-')}
               task={task}
               help={help}
-              assist={() => setHelp(true)}
+              assist={() => set({ assistedPrompts: [...seen, promptId] })}
               submit={(a, message, code) => {
+                if (help) set({ assistedPrompts: seen.filter((k) => k !== promptId) })
                 const next = { ...p, log: [...p.log, a] }
                 const result = plan(next, a.at).stats[a.concept]
                 const win =
