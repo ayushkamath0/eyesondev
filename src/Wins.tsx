@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Companion } from './Lamp'
+import { Iris } from './Iris'
 import './wins.css'
 import { useStudio } from './studio'
 import { build, plan, type Progress, type Attempt } from './progress'
@@ -71,7 +71,7 @@ export function Response({ p, a }: { p: Progress; a: Attempt }) {
   return (
     <div className={'reaction ' + (prize ? 'celebrate' : a.correct ? 'right' : 'think')}>
       {prize && <Confetti />}
-      <Companion mood={a.correct ? 'joy' : 'curious'} />
+      <Iris className="companion" mood={prize ? 'proud' : a.correct ? 'excited' : 'encouraging'} />
       <div>
         {prize ? (
           <>
@@ -137,7 +137,7 @@ export function FinishProject({ draft }: { draft: Draft }) {
         <>
           <div className="reaction celebrate">
             <Confetti />
-            <Companion mood="joy" />
+            <Iris mood="proud" className="companion" />
             <div>
               <b>From idea to working project</b>
               <p>{draft.values.name} · You marked the build complete.</p>
@@ -225,7 +225,10 @@ export function Library({ p, work }: { p: Progress; work: Draft[] }) {
       </p>
       {!!(badges.length + projects.length) && (
         <>
-          <h3>Earned milestones</h3>
+          <div className="earned">
+            <Iris mood="proud" className="companion" />
+            <h3>Earned milestones</h3>
+          </div>
           <div className="trophies">
             {projects.map((d) => (
               <div key={d.story.url}>

@@ -11,7 +11,10 @@ import { download } from './drafts'
 import baseline from '../snapshot.json'
 import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Art, Icon, Logo } from './icons'
+import { Art, Icon } from './icons'
+import { Iris, IrisMark } from './Iris'
+import { Experiment } from './Experiment'
+import { Peek } from './Peek'
 import {
   briefingOrder,
   editorialWeight,
@@ -31,6 +34,7 @@ import { Library } from './Wins'
 import { StudioProvider, StudioOptions, Daily, Summary, Reminder } from './studio'
 import { Learning } from './Study'
 import { useAccount } from './Account'
+import './studio.css'
 import { loadProgress, preference, progressKey } from './progress'
 
 const pages = ['Briefing', 'Projects', 'Learn', 'Saved', 'Sources']
@@ -410,7 +414,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     return (
       <section className="picks">
         <div className="split pick-heading">
-          <h2>Today’s discoveries</h2>
+          <h2>
+            <Icon name="discover" size={28} /> Today’s discoveries
+          </h2>
           <span className="small">
             {picks.length} {picks.length === 1 ? 'story' : 'stories'}
           </span>
@@ -420,7 +426,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             const age = Math.max(0, Math.floor((now - Date.parse(a.published)) / 86400000))
             return (
               <article className={i ? 'pick' : 'lead pick'} key={a.url}>
-                <Art index={i} />
+                <Peek story={a} index={i} title={label(a)} />
                 <div className="split">
                   <div className="label">
                     <span className={'sigil tone' + i}>{publishers[a.source].mark}</span>
@@ -490,7 +496,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       <>
         <div className="day-line split">
           <span className="today">
-            <Icon name="sun" />{' '}
+            <Icon name="calendar" />{' '}
             <span className="long-date">
               {new Date().toLocaleDateString('en-US', {
                 weekday: 'long',
@@ -506,6 +512,10 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               })}
             </span>
           </span>
+          <a className="customize" href="#Setup">
+            <Icon name="settings" size={16} />
+            <span>{progress.survey ? 'Edit learning preferences' : 'Personalize your desk'}</span>
+          </a>
           <button onClick={() => go('Sources')}>
             {bundled ? (
               'Bundled snapshot'
@@ -591,6 +601,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           <div className="feed">{remaining.slice(0, count).map(row)}</div>
           {!remaining.length && (
             <p className="empty">
+              <Iris mood="thoughtful" className="companion" />
               {mode === 'Following' ? (
                 <a href="#Interests">Choose publishers to follow in Interests.</a>
               ) : mode === 'Saved' ? (
@@ -641,6 +652,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 <a className="study-link" href={'#Study|' + journeys.indexOf(practice) * 2 + '|0'}>
                   Explore prerequisites · {challengeFor(practice)?.language} →
                 </a>
+                <Experiment id={journeys.indexOf(practice) * 2 + 1} compact />
               </div>
             ) : (
               <p className="small">No guided curriculum for this story yet.</p>
@@ -864,6 +876,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               </p>
               {journeys.map((j, i) => (
                 <button className="journey" key={j.url} onClick={() => go('Article', j)}>
+                  <Art index={[0, 1, 2][i]} />
                   <span className="label">{lessons[i].language}</span>
                   <strong>{lessons[i].title}</strong>
                   <span>{j.source} →</span>
@@ -897,7 +910,14 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 return v.project ? project(a) : row(a)
               })
             ) : (
-              <div className="empty">Bookmark a story or project to find it here.</div>
+              <div className="empty">
+                <Iris mood="curious" className="companion" />
+                <div>
+                  <h3>Make this shelf yours</h3>
+                  <p>Bookmark a story or project to find it here.</p>
+                  <a href="#Briefing">Browse discoveries →</a>
+                </div>
+              </div>
             )}
           </>
         )
@@ -911,7 +931,11 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             <div className="columns">
               <section>
                 {sources.map((s) => (
-                  <article className="source" key={s.name}>
+                  <article
+                    className="source"
+                    key={s.name}
+                    data-health={s.failed || !s.success ? 'waiting' : 'ok'}
+                  >
                     <h2>{publisherLabel(s.name)}</h2>
                     <p>
                       {publishers[s.name].category} ·{' '}
@@ -955,6 +979,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           detail(selected)
         ) : (
           <>
+            <Iris mood="confused" className="companion" />
             {heading('Story unavailable')}
             <button className="link" onClick={() => go('Briefing')}>
               Return to briefing
@@ -971,7 +996,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       <header>
         <div className="wrap split mast">
           <button className="brand" onClick={() => go('Briefing')}>
-            <Logo />
+            <IrisMark />
             EyesOnDev
           </button>
           <nav aria-label="Main" className="nav">
@@ -1017,7 +1042,11 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         {account.bar}
         {bundled && (
           <p role="status" className="status">
-            Bundled snapshot · The requested edition could not be loaded or validated.
+            <Iris mood="confused" className="companion" />{' '}
+            <span>Bundled snapshot · The requested edition could not be loaded or validated.</span>{' '}
+            <button className="link" onClick={() => location.reload()}>
+              Retry refresh
+            </button>
           </p>
         )}
         {partial && (
@@ -1039,7 +1068,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           {page !== 'Learn' && page !== 'Study' && page !== 'Summary' && page !== 'Briefing' && (
             <Reminder p={progress} />
           )}
-          <div key={route} className="reader-body">
+          <div key={route} className="reader-body" data-view={page}>
             {contents()}
           </div>
         </StudioProvider>
@@ -1060,11 +1089,22 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
 }
 const root = createRoot(document.getElementById('root')!)
 async function start() {
+  // The HTML already has a status message. Mount Iris only for a perceptible wait.
+  const loading = window.setTimeout(() => {
+    root.render(
+      <div className="loading wrap" role="status">
+        <Iris mood="thoughtful" className="companion" />
+        Loading your briefing…
+      </div>,
+    )
+  }, 180)
   try {
     const edition = await loadEdition((window as Window & { edition?: Edition }).edition)
     root.render(<App edition={edition} />)
   } catch {
     root.render(<App bundled edition={baseline} />)
+  } finally {
+    window.clearTimeout(loading)
   }
 }
 start()

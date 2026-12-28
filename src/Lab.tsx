@@ -1,3 +1,4 @@
+import { Iris } from './Iris'
 import { useState, useRef, useEffect } from 'react'
 import {
   canAdvance,
@@ -300,6 +301,20 @@ export function Lab({
             </div>
           </div>
           <div className="split results">
+            <Iris
+              className="companion"
+              mood={
+                busy
+                  ? 'thoughtful'
+                  : result?.error
+                    ? 'confused'
+                    : passed === c.tests.length
+                      ? 'proud'
+                      : passed === undefined
+                        ? 'curious'
+                        : 'encouraging'
+              }
+            />
             <h2>Test output</h2>
             <span role="status">{status}</span>
           </div>

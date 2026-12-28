@@ -1,0 +1,685 @@
+/* Components specific to the learning, reading and project workspaces. */
+body.dark {
+  --wash: #1e2946;
+  --switch: #344364;
+  --soft-ink: #d0defd;
+  --lavender: #393359;
+  --plum: #d7c5ff;
+  --apricot: #473320;
+  --ochre: #ffcc7d;
+}
+:root {
+  --wash: #e8f2ff;
+  --switch: #cddff7;
+  --soft-ink: #354867;
+  --lavender: #ece6ff;
+  --plum: #663ac6;
+  --apricot: #ffecc9;
+  --ochre: #904317;
+}
+header {
+  background: var(--field);
+}
+.mast {
+  min-height: 76px;
+}
+.nav button[aria-current] {
+  color: var(--accent);
+}
+.brand {
+  letter-spacing: -0.052em;
+  font-weight: 720;
+}
+.brand svg {
+  transition: transform 0.2s;
+}
+.brand:hover svg {
+  transform: rotate(-8deg);
+}
+.action {
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    transform 0.18s;
+}
+button:not(:disabled):active,
+.action:not(:disabled):active {
+  filter: brightness(0.92);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .session-row .action span {
+    transition: transform 0.18s;
+  }
+  body:not(.still) .session-row .action:hover span {
+    transform: translateX(3px);
+  }
+}
+:is(.session-row, .path, .learn-actions) .action:not(:disabled) {
+  box-shadow: inset 0 -3px #101e5f2b;
+}
+:is(.status, .empty, .loading, .earned, .intro-iris, .method-diagram, .prompt) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.status,
+.empty,
+.loading {
+  flex-wrap: wrap;
+}
+main .companion,
+.loading .companion {
+  width: 80px;
+  flex: none;
+}
+.loading {
+  justify-content: center;
+  min-height: 50vh;
+}
+main .status .companion {
+  width: 48px;
+}
+.status span,
+.empty > div {
+  flex: 1 1 12rem;
+}
+.empty,
+.wrapup,
+.intro-iris,
+.journeys {
+  background: var(--wash);
+}
+.empty {
+  color: var(--soft-ink);
+  padding: 24px;
+}
+.empty h3 {
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.wrapup {
+  gap: 20px;
+}
+.wrapup .companion {
+  width: 132px;
+}
+.wrapup .studio-eyebrow {
+  font-weight: 640;
+}
+.wrapup h1 {
+  max-width: 17ch;
+}
+.intro-iris,
+.method-diagram {
+  padding: 16px 24px;
+  border-radius: var(--round);
+  width: 100%;
+}
+.method-diagram {
+  background: var(--tint);
+  flex-wrap: wrap;
+}
+.method-diagram span + span:before {
+  content: '→';
+  margin-right: 16px;
+  color: var(--accent);
+}
+.intro-iris .iris,
+.method-diagram .iris {
+  width: 92px;
+  flex: none;
+}
+.earned h3 {
+  margin: 0;
+}
+.intro-iris b {
+  display: block;
+  font-size: var(--sub);
+}
+.path .desk > div:first-child p {
+  color: var(--soft-ink);
+}
+.path .desk .reason {
+  margin: 16px 0 0;
+}
+.path-grid {
+  margin-top: 32px;
+}
+.path-row > span {
+  font-size: var(--small);
+}
+.steps-line {
+  position: relative;
+  gap: 12px;
+}
+.steps-line span {
+  position: relative;
+  background: var(--field);
+  border: 1px solid var(--edge);
+}
+.steps-line span:not(:last-child):after {
+  content: '';
+  width: 13px;
+  height: 2px;
+  position: absolute;
+  left: 100%;
+  background: var(--edge);
+}
+.steps-line span.done {
+  border-color: var(--ok);
+}
+.steps-line .done:after {
+  background: var(--ok);
+}
+.steps-line span.now {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.track h3 {
+  margin-bottom: 8px;
+}
+.track .path-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+}
+.path-row > span {
+  text-align: right;
+}
+.path-row small {
+  grid-column: 1/-1;
+}
+.path-grid .block {
+  align-items: flex-start;
+}
+.path .desk + .path-grid .block {
+  background: var(--lavender);
+}
+.session-meter {
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.session-meter progress {
+  flex: 1;
+}
+.prompt .iris {
+  width: 88px;
+  flex: none;
+}
+.check {
+  background: var(--wash);
+}
+.check :is(select, textarea, input[type='number']) {
+  min-height: 48px;
+}
+.check textarea[spellcheck='false'] {
+  font-family: ui-monospace, Consolas, monospace;
+  line-height: 1.6;
+}
+.line:has(input[type='radio']) {
+  background: var(--field);
+  padding: 12px 16px;
+  border-radius: var(--control);
+  cursor: pointer;
+}
+.line:has(input[type='radio']:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.explain {
+  width: 100%;
+}
+.explain summary {
+  color: var(--accent);
+}
+.explain .play-model {
+  margin: 0;
+}
+.explain .play-model p {
+  color: var(--muted);
+}
+.feedback .reaction {
+  align-items: center;
+  font-size: var(--sub);
+}
+.feedback.positive {
+  background: var(--surface);
+  border-left: 4px solid var(--ok);
+}
+.feedback.reflect {
+  background: var(--apricot);
+}
+.feedback .celebrate {
+  background: var(--wash);
+}
+.reaction.celebrate .companion {
+  width: 112px;
+}
+.reaction p,
+.celebrate p {
+  font-size: var(--body);
+}
+.trophies > div {
+  background: var(--wash);
+}
+.trophies b {
+  color: var(--accent);
+}
+.journey {
+  grid-template-columns: 80px 14% 1fr auto;
+  gap: 16px;
+}
+.journey .asideArt {
+  aspect-ratio: 1.45;
+  border-radius: 12px;
+}
+.asideArt {
+  display: block;
+}
+.print-object {
+  transition: transform 0.23s ease-out;
+  transform-origin: 200px 90px;
+}
+:is(.peek, .journey, .projectrow):hover .print-object {
+  transform: translateY(-3px) rotate(-4deg);
+}
+.reading .study-link + .try {
+  margin-inline-start: 16px;
+}
+.draft-scene {
+  position: relative;
+  padding-bottom: 32px;
+}
+.draft-scene .iris {
+  width: 29%;
+  position: absolute;
+  bottom: 0;
+  right: 4%;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  counter-increment: step;
+}
+.steps li:before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+}
+.steps [aria-current]:before {
+  background: var(--accent);
+  color: var(--reverse);
+}
+.steps li:has(~ [aria-current]):before {
+  content: '✓';
+  background: var(--ok);
+  color: var(--paper);
+}
+.lab .results {
+  justify-content: start;
+  gap: 12px;
+}
+.lab .results .companion {
+  width: 64px;
+}
+.lab .checks [data-result='pass']:before {
+  content: '✓ ';
+}
+.lab .checks [data-result='fail']:before {
+  content: '× ';
+}
+.console {
+  border-radius: 20px;
+}
+.console .action {
+  background: var(--brass);
+  color: var(--plate);
+}
+.console .action:hover {
+  background: var(--linen);
+}
+.source[data-health] h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.source[data-health] h2:before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex: none;
+}
+.source[data-health='waiting'] h2:before {
+  background: var(--warning);
+}
+.studio-settings label:has(input) {
+  cursor: pointer;
+}
+:focus-visible {
+  scroll-margin-block: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps-line .done,
+  .steps [aria-current]:before,
+  .trophies > div {
+    animation: rise 0.32s ease-out;
+  }
+  .experiment[open] {
+    animation: rise 0.21s ease-out;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@media (max-width: 960px) {
+  .track .path-row {
+    grid-template-columns: 1fr auto;
+    gap: 0 8px;
+  }
+  .path-row > span {
+    text-align: left;
+    grid-column: 1/-1;
+  }
+  .path-row small {
+    text-align: left;
+  }
+  .path .steps-line {
+    gap: 6px;
+  }
+  .path .steps-line span:not(:last-child):after {
+    width: 7px;
+  }
+}
+@media (max-width: 740px) {
+  .journey {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 0 12px;
+    align-items: center;
+  }
+  .journey .asideArt {
+    grid-row: 1/4;
+    aspect-ratio: 1.1;
+  }
+  .journey span:last-child {
+    text-align: left;
+  }
+  .steps li {
+    gap: 4px;
+  }
+  .steps {
+    gap: 4px 16px;
+  }
+  .prompt .iris {
+    width: 64px;
+  }
+  .intro-iris,
+  .method-diagram {
+    padding: 12px;
+    gap: 12px;
+  }
+  .intro-iris .iris,
+  .method-diagram .iris {
+    width: 62px;
+  }
+  .reading .study-link + .try {
+    margin-inline-start: 0;
+    display: block;
+  }
+  .path-grid {
+    margin-top: 16px;
+  }
+  .reading {
+    gap: 12px;
+  }
+  .lab .results .companion {
+    width: 48px;
+  }
+  .desk-side {
+    margin-top: 4px;
+  }
+  .status {
+    padding: 12px;
+  }
+}
+@media (max-width: 580px) {
+  .mast {
+    padding-top: 8px;
+  }
+  .ritual:has(.durations) .session-row .action {
+    padding-inline: 12px;
+  }
+
+  .day-line .customize {
+    margin: 0;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .day-line .customize span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .path .desk .reason {
+    margin: 12px 0 0;
+  }
+  .steps li {
+    font-size: var(--caption);
+  }
+  .steps li:before {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .reaction.celebrate .companion {
+    width: 84px;
+  }
+}
+@media (max-width: 380px) {
+  .day-line .today svg {
+    display: none;
+  }
+  .prompt {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .prompt .iris {
+    width: 56px;
+  }
+  .path .track .path-row {
+    grid-template-columns: 1fr;
+  }
+  .desk-side > a {
+    padding-top: 0;
+  }
+}
+@media (max-width: 39rem) and (min-width: 581px) {
+  .ritual-copy {
+    width: 100%;
+    max-width: 58%;
+  }
+}
+
+.inputs {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+}
+.inputs:has(input[type='number']) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.inputs input[type='number'],
+.inputs select {
+  width: 100%;
+}
+.inputs select {
+  max-width: 24rem;
+}
+.inputs label:not(.line) {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.inputs code {
+  font-size: var(--body);
+}
+.path .check {
+  gap: 16px;
+}
+.check fieldset {
+  min-inline-size: 0;
+}
+.feedback .explain .play-model {
+  background: var(--paper);
+}
+@media (max-width: 580px) {
+  .check .prompt h2 {
+    font-size: 1.125rem;
+  }
+  .prompt .iris {
+    width: 56px;
+  }
+  .check .prompt {
+    gap: 8px;
+  }
+}
+
+.path .desk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 32px;
+  background: var(--wash);
+  gap: 32px;
+}
+.path .desk > div:is(:first-child, :last-child) {
+  grid-column: auto;
+}
+.climb {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.climb .split {
+  font-size: var(--small);
+  gap: 0 12px;
+}
+.climb ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 84px 0 0;
+  gap: 6px;
+}
+.climb li {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  margin: 0;
+  gap: 4px;
+}
+.climb a {
+  display: grid;
+  place-items: center;
+  background: var(--field);
+  color: var(--ink);
+  text-decoration: none;
+  position: relative;
+  width: 100%;
+  text-align: center;
+  border-radius: 12px 12px 4px 4px;
+  min-height: 44px;
+  font-size: var(--body);
+  font-weight: 650;
+}
+.climb li:nth-child(2) a {
+  height: 66px;
+}
+.climb li:nth-child(3) a {
+  height: 88px;
+}
+.climb li:nth-child(4) a {
+  height: 110px;
+}
+.climb .iris {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: min(88px, 100%);
+  transform: translateX(-50%);
+}
+.climb a[aria-current],
+.climb a:hover {
+  background: var(--accent);
+  color: var(--reverse);
+}
+.climb a.cleared {
+  background: var(--ok);
+  color: var(--paper);
+}
+.climb small {
+  font-size: var(--caption);
+  color: var(--soft-ink);
+  text-align: center;
+}
+@media (max-width: 960px) {
+  .path .desk {
+    padding: 24px;
+    gap: 16px;
+  }
+  .climb small {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .path .desk {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .climb {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .climb small {
+    display: block;
+  }
+  .climb ol {
+    padding-top: 80px;
+  }
+  .climb .iris {
+    width: min(76px, 100%);
+  }
+}
+@media (max-width: 480px) {
+  .climb small {
+    display: none;
+  }
+  .climb .split {
+    font-size: var(--caption);
+  }
+  .climb ol {
+    padding-top: 74px;
+  }
+  .climb li:nth-child(2) a {
+    height: 58px;
+  }
+  .climb li:nth-child(3) a {
+    height: 72px;
+  }
+  .climb li:nth-child(4) a {
+    height: 86px;
+  }
+  .climb .iris {
+    width: min(100%, 72px);
+  }
+}

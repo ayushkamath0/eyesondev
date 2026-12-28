@@ -1,0 +1,124 @@
+.iris {
+  --iris-blue: #2758f5;
+  --iris-lit: #5e91ff;
+  --iris-deep: #1237c8;
+  --iris-shade: #1844da;
+  --iris-gold: #ffc537;
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.iris-blink,
+.iris-gaze,
+.iris-head,
+.iris-stars {
+  transform-origin: 115px 78px;
+}
+.iris-wave {
+  transform-origin: 150px 148px;
+}
+.iris-body {
+  transform-origin: 120px 212px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .iris:not(.portrait) .iris-blink {
+    animation: blink 6.7s infinite;
+  }
+  body:not(.still) .iris:is(.curious, .encouraging):not(.portrait) .iris-gaze {
+    animation: gaze 10s infinite;
+  }
+  body:not(.still) .iris:not(.portrait) .iris-wave {
+    animation: wave 1.25s ease-in-out both;
+  }
+  body:not(.still) .iris:not(.portrait):is(.thoughtful, .confused) .iris-head {
+    animation: incline 1.3s ease-in-out;
+  }
+  body:not(.still) .iris:not(.portrait):is(.excited, .proud, .encouraging) .iris-body {
+    animation: hop 0.72s ease-out;
+  }
+  body:not(.still) .iris:not(.portrait) .iris-stars {
+    animation: twinkle 0.8s ease-out;
+  }
+  .iris:not(.awake) * {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes blink {
+  0%,
+  38%,
+  42%,
+  85%,
+  89%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  40%,
+  87%,
+  91% {
+    transform: scaleY(0.055);
+  }
+}
+@keyframes gaze {
+  0%,
+  25%,
+  63%,
+  100% {
+    transform: translate(0);
+  }
+  27%,
+  46% {
+    transform: translate(10px, -2px);
+  }
+  50%,
+  61% {
+    transform: translate(4px, 9px);
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  60% {
+    transform: rotate(-16deg);
+  }
+  40%,
+  80% {
+    transform: rotate(11deg);
+  }
+}
+@keyframes incline {
+  34%,
+  58% {
+    transform: translateY(4px) rotate(-6deg);
+  }
+}
+@keyframes hop {
+  15% {
+    transform: scale(1.04, 0.93);
+  }
+  42% {
+    transform: translateY(-12px) rotate(-4deg);
+  }
+  68% {
+    transform: scale(1.02, 0.96);
+  }
+  82% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes twinkle {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  66% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}

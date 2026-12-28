@@ -22,51 +22,47 @@
   --section: clamp(1.5625rem, 1rem + 1.2vw, 2rem);
   --large: clamp(1.8rem, 1.4rem + 1.5vw, 2.5rem);
   --display: clamp(2rem, 1.5rem + 2.5vw, 3.125rem);
-  --round: 8px;
-  --control: 6px;
+  --round: 18px;
+  --control: 12px;
   --gutter: clamp(16px, 2.4vw, 32px);
   --cols: 12;
   --rhythm: clamp(32px, 4vw, 64px);
-  --paper: #faf9f5;
-  --surface: #efeee8;
-  --field: #fffefa;
-  --ink: #191d22;
-  --muted: #555b62;
-  --line: #d4d3ca;
-  --edge: #797a77;
-  --accent: #964709;
-  --hover: #783400;
-  --reverse: #fffefa;
-  --tint: #f5e7d5;
-  --ok: #186246;
-  --warning: #775900;
-  --error: #ab3233;
-  --plate: #20252a;
-  --linen: #fff8e8;
-  --sand: #e7dfcf;
-  --brass: #e9ae68;
-  --clay: #cd713a;
+  --paper: #fafbf9;
+  --surface: #eef1f5;
+  --field: #fff;
+  --ink: #101b38;
+  --muted: #505d73;
+  --line: #dce2ea;
+  --edge: #718197;
+  --accent: #164bcf;
+  --hover: #113894;
+  --reverse: #fff;
+  --tint: #e1edff;
+  --ok: #12644d;
+  --warning: #755007;
+  --error: #a02d27;
+  --plate: #131b31;
+  --linen: #fffaf1;
+  --sand: #d7dfef;
+  --brass: #ffcd62;
 }
 body.dark {
   color-scheme: dark;
-  --paper: #171a1f;
-  --surface: #23272e;
-  --field: #1d2026;
-  --ink: #f4f1e9;
-  --muted: #b5b9bf;
-  --line: #3e434a;
-  --edge: #868b91;
-  --accent: var(--brass);
-  --hover: #ffd396;
-  --reverse: #191d22;
-  --tint: #372c22;
-  --ok: #88dbb3;
-  --warning: #e1cf78;
-  --error: #ff9694;
-  --sand: #d7cbb7;
-  --clay: #c06f40;
-  --linen: #efe8d9;
-  --plate: #101317;
+  --paper: #101520;
+  --field: #1c2537;
+  --surface: #202b40;
+  --ink: #f4f7ff;
+  --muted: #bac5d9;
+  --line: #34425c;
+  --edge: #95a6c2;
+  --accent: #a6c3ff;
+  --hover: #dce8ff;
+  --reverse: #111d36;
+  --tint: #253c67;
+  --ok: #8fe4bd;
+  --warning: #ffda94;
+  --error: #ffb4ad;
+  --plate: #0c1222;
 }
 * {
   box-sizing: border-box;
@@ -463,7 +459,6 @@ small,
   margin-bottom: 12px;
 }
 .columns,
-.day-grid,
 .lab-grid,
 .path-grid,
 .preferences,
@@ -474,11 +469,11 @@ small,
   gap: var(--gutter);
   align-items: start;
 }
-:is(.columns, .day-grid, .path-grid, .path .desk) > :first-child,
+:is(.columns, .path-grid, .path .desk) > :first-child,
 .pref {
   grid-column: span 8;
 }
-:is(.columns, .day-grid, .path-grid, .path .desk) > :last-child,
+:is(.columns, .path-grid, .path .desk) > :last-child,
 .studio-settings {
   grid-column: span 4;
 }
@@ -686,11 +681,11 @@ h3 button:hover {
   :root {
     --cols: 8;
   }
-  :is(.columns, .day-grid, .path-grid, .path .desk) > :first-child,
+  :is(.columns, .path-grid, .path .desk) > :first-child,
   .pref {
     grid-column: span 5;
   }
-  :is(.columns, .day-grid, .path-grid, .path .desk) > :last-child,
+  :is(.columns, .path-grid, .path .desk) > :last-child,
   .studio-settings {
     grid-column: span 3;
   }
@@ -711,7 +706,7 @@ h3 button:hover {
   :root {
     --cols: 4;
   }
-  :is(.columns, .day-grid, .path-grid, .path .desk) > :is(:first-child, :last-child),
+  :is(.columns, .path-grid, .path .desk) > :is(:first-child, :last-child),
   .pref,
   .studio-settings {
     grid-column: 1/-1;

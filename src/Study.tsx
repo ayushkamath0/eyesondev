@@ -15,7 +15,8 @@ import {
 import { journeys, lessons, signature } from './lessons'
 import { execute } from './sandbox'
 import type { Draft } from './drafts'
-import { Art } from './icons'
+import { Iris } from './Iris'
+import { Experiment, PlayModel } from './Experiment'
 import { useStudio, finishCheck, visitLink } from './studio'
 import { chime, Milestones, CodeCopy, Response } from './Wins'
 import { duration } from './progress'
@@ -55,7 +56,13 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
         jump('Learn')
       }}
     >
-      <div className="label">Optional · About a minute</div>
+      <div className="intro-iris">
+        <Iris key={s.track} mood={s.known.length ? 'excited' : 'curious'} />
+        <div>
+          <div className="label">Optional · About a minute</div>
+          <b>Hi, I’m Iris.</b> Let’s find your starting point.
+        </div>
+      </div>
       <h1>Shape your practice</h1>
       <p>
         Every concept begins at Beginner. Your choices sort the briefing and projects and suggest a
@@ -221,7 +228,34 @@ export function Dashboard(props: Props) {
                     : 'Start with a short check before working with a real announcement.'}
           </p>
         </div>
-        <Art lead index={journeys[track].project!.art} />
+        <div className="climb">
+          <div className="split">
+            <b>{s.passed} of 4 levels demonstrated</b>
+            {!done && <Experiment key={next.id} id={next.id} compact cta="Back to your path" />}
+          </div>
+          <ol aria-label="Explore levels">
+            {levels.map((name, i) => (
+              <li key={name}>
+                <a
+                  href={'#' + route(next, i)}
+                  aria-label={
+                    (s.passed > i ? '✓ ' : i + 1 + ' ') +
+                    name +
+                    (s.passed > i ? ', demonstrated' : ', explore this level')
+                  }
+                  aria-current={s.passed === i ? 'step' : undefined}
+                  className={s.passed > i ? 'cleared' : ''}
+                >
+                  {Math.min(s.passed, 3) === i && (
+                    <Iris mood={s.passed === 4 ? 'proud' : 'curious'} />
+                  )}
+                  <span>{s.passed > i ? '✓' : i + 1}</span>
+                </a>
+                <small>{name}</small>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
       <div className="path-grid">
         <section>
@@ -340,6 +374,12 @@ export function Method() {
     <article className="path survey">
       <a href="#Learn">← Learning desk</a>
       <h1>How EyesOnDev helps you learn</h1>
+      <div className="method-diagram">
+        <Iris mood="thoughtful" />
+        <span>Predict</span>
+        <span>Test</span>
+        <span>Recall</span>
+      </div>
       <h2>Recall before rereading</h2>
       <p>
         Predict a result first. Compare your confidence with the result and explain a mistake. A{' '}
@@ -493,6 +533,10 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
                     : 'Try another angle'}
               </h2>
               <p>{result.message}</p>
+              <details className="explain">
+                <summary>Explore a different example</summary>
+                <PlayModel id={sent.concept} />
+              </details>
               {promoted && result.code && <CodeCopy a={sent} code={result.code} />}
               <p>
                 {promoted
@@ -572,6 +616,7 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
         <aside>
           <section className="block">
             <div className="label">Study notes</div>
+            <Milestones passed={st.passed} active={!gap} />
             <h2>Before you build</h2>
             <p>
               {pre !== null ? (
@@ -713,72 +758,77 @@ function Check({
                 : levels[level]}{' '}
         / {kinds[kind]}
       </div>
-      <h2 tabIndex={-1} ref={heading}>
-        {q?.prompt ?? challenge.task}
-      </h2>
+      <div className="prompt">
+        <Iris mood={busy || help ? 'thoughtful' : answer ? 'encouraging' : 'curious'} />
+        <h2 tabIndex={-1} ref={heading}>
+          {q?.prompt ?? challenge.task}
+        </h2>
+      </div>
       {level === 1 && !coding && (
         <p>Start with the inputs. Identify what stays fixed, then predict the result.</p>
       )}
-      {coding ? (
-        <>
-          <p>
-            Write only the numeric function body. {c.language} subset with arithmetic,{' '}
-            {c.track === 1
-              ? 'min, max, abs'
-              : 'Math.min, Math.max, Math.abs, Math.ceil, Math.floor'}{' '}
-            and return. No imports, arrays, network or type checking.
-          </p>
+      <div className="inputs">
+        {coding ? (
+          <>
+            <p>
+              Write only the numeric function body. {c.language} subset with arithmetic,{' '}
+              {c.track === 1
+                ? 'min, max, abs'
+                : 'Math.min, Math.max, Math.abs, Math.ceil, Math.floor'}{' '}
+              and return. No imports, arrays, network or type checking.
+            </p>
+            <label>
+              <code>{signature(challenge)}</code>
+              <textarea
+                maxLength={2048}
+                rows={5}
+                spellCheck={false}
+                value={answer}
+                onChange={(e) => set(e.target.value)}
+                required
+              />
+            </label>
+          </>
+        ) : q?.options ? (
+          <fieldset>
+            <legend>Choose the reasoning that fits.</legend>
+            {q.options.map((o, i) => (
+              <label className="line" key={i}>
+                <input
+                  required
+                  type="radio"
+                  name="reason"
+                  value={i}
+                  onChange={(e) => set(e.target.value)}
+                />
+                {o}
+              </label>
+            ))}
+          </fieldset>
+        ) : (
           <label>
-            <code>{signature(challenge)}</code>
-            <textarea
-              maxLength={2048}
-              rows={5}
-              spellCheck={false}
+            Your answer
+            <input
+              type="number"
+              required
+              step="any"
               value={answer}
               onChange={(e) => set(e.target.value)}
-              required
             />
           </label>
-        </>
-      ) : q?.options ? (
-        <fieldset>
-          <legend>Choose the reasoning that fits.</legend>
-          {q.options.map((o, i) => (
-            <label className="line" key={i}>
-              <input
-                required
-                type="radio"
-                name="reason"
-                value={i}
-                onChange={(e) => set(e.target.value)}
-              />
-              {o}
-            </label>
-          ))}
-        </fieldset>
-      ) : (
+        )}
         <label>
-          Your answer
-          <input
-            type="number"
-            required
-            step="any"
-            value={answer}
-            onChange={(e) => set(e.target.value)}
-          />
+          How sure are you?
+          <select required value={confidence} onChange={(e) => rate(e.target.value)}>
+            <option value="">Choose confidence</option>
+            {['Unsure', 'Fairly sure', 'Very sure'].map((x, i) => (
+              <option key={i} value={i}>
+                {x}
+              </option>
+            ))}
+          </select>
         </label>
-      )}
-      <label>
-        How sure are you?
-        <select required value={confidence} onChange={(e) => rate(e.target.value)}>
-          <option value="">Choose confidence</option>
-          {['Unsure', 'Fairly sure', 'Very sure'].map((x, i) => (
-            <option key={i} value={i}>
-              {x}
-            </option>
-          ))}
-        </select>
-      </label>
+      </div>
       {kind >= 2 && (
         <label>
           Why does your approach work? <small>Private reflection, ungraded</small>
@@ -802,6 +852,10 @@ function Check({
                 : c.hint}
           </p>
           {level === 0 && <p>{c.hint}</p>}
+          <details className="explain">
+            <summary>Change the inputs</summary>
+            <PlayModel id={c.id} />
+          </details>
         </div>
       ) : (
         <button disabled={busy} className="link" type="button" onClick={assist}>

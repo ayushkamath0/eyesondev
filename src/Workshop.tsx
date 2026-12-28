@@ -1,3 +1,4 @@
+import { Iris } from './Iris'
 import { useRef, useState } from 'react'
 import { download, fields, markdown, startDraft, type Draft, type Field } from './drafts.ts'
 import type { Story } from './rank.ts'
@@ -79,7 +80,9 @@ export function Workshop({
       </button>
       <div className="split">
         <span className="label">Make it yours · 0{step + 1} / 05</span>
-        <span className="small">{status}</span>
+        <span className="small" role="status">
+          {status}
+        </span>
       </div>
       <ol className="steps">
         {stages.map((v, i) => (
@@ -204,7 +207,23 @@ export function Workshop({
           </div>
         </section>
         <aside>
-          <Art index={p.art} />
+          <div className="draft-scene">
+            <Art index={p.art} />
+            <Iris
+              key={step}
+              mood={
+                error
+                  ? 'confused'
+                  : step === 4
+                    ? 'excited'
+                    : step === 2
+                      ? 'thoughtful'
+                      : step === 0
+                        ? 'curious'
+                        : 'encouraging'
+              }
+            />
+          </div>
           <div className="block">
             <span className="label">Source inspiration · {s.source}</span>
             <h2>

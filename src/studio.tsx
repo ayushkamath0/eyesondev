@@ -3,7 +3,10 @@ import { concepts, levels, kinds } from './curriculum'
 import { journeys } from './lessons'
 import { plan, minutes, duration, type Progress, type Attempt } from './progress'
 import type { Draft } from './drafts'
-import { StudioScene, Companion } from './Lamp'
+import { Iris } from './Iris'
+import { Trail } from './Trail'
+import { Experiment } from './Experiment'
+import { Icon } from './icons'
 type Visit = {
   concept: number
   stage: string
@@ -187,6 +190,14 @@ const headlines = [
   'Find what’s missing from a list.',
   'Track changes between two lists.',
 ]
+const prompts = [
+  'How much time does each worker get if the seconds don’t divide evenly?',
+  'Make sure the last few results land on a page of their own.',
+  'See how one unusually slow run changes the range.',
+  'Which timing tells you the most when one run is unusually slow?',
+  'Compare two builds to find the errors that went away.',
+  'Could two builds have the same error count but different bugs?',
+]
 export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
   const { data, set } = useStudio()
   const [now, tick] = useState(Date.now)
@@ -226,6 +237,21 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
     closed: false,
   }
   const current = active ?? fresh
+  const launch = () => {
+    if (done) {
+      location.hash = project
+      return
+    }
+    set({ visit: current })
+    location.hash = visitLink(current)
+  }
+  const cta = done
+    ? 'Open workshop'
+    : active || resume
+      ? 'Resume session'
+      : review
+        ? 'Start review'
+        : 'Start session'
   const task = done ? 'Shape your own project.' : headlines[c.id]
   const note = review
     ? 'One recall and feedback'
@@ -238,7 +264,7 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
         <section className="ritual">
           <div className="ritual-copy">
             <div className="studio-eyebrow">
-              <span aria-hidden="true">✦</span>{' '}
+              <Icon name="code" size={19} />{' '}
               {review
                 ? 'Review'
                 : done
@@ -246,10 +272,13 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                   : active || resume
                     ? 'Pick up here'
                     : 'Today’s practice'}{' '}
-              · {c.language} · {c.name}
+              <span className="concept-label">
+                {' '}
+                {c.language} · {c.name}
+              </span>
             </div>
             <h1>{task}</h1>
-            <p>{done ? 'Build a project around a problem you care about.' : c.goal}</p>
+            <p>{done ? 'Build a project around a problem you care about.' : prompts[c.id]}</p>
             <div className="session-row">
               <div>
                 {!done && (
@@ -272,28 +301,11 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                         {length} min · {active.ids.length} checks so far
                       </span>
                     )}
-                    <small>{note}</small>
+                    <small role="status">{note}</small>
                   </div>
                 )}
-                <button
-                  className="action"
-                  onClick={() => {
-                    if (done) {
-                      location.hash = project
-                      return
-                    }
-                    set({ visit: current })
-                    location.hash = visitLink(current)
-                  }}
-                >
-                  {done
-                    ? 'Open workshop'
-                    : active || resume
-                      ? 'Resume session'
-                      : review
-                        ? 'Start review'
-                        : 'Start session'}{' '}
-                  <span aria-hidden="true">→</span>
+                <button className="action" onClick={launch}>
+                  {cta} <span aria-hidden="true">→</span>
                 </button>
                 {active && (
                   <a
@@ -310,8 +322,21 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                   </a>
                 )}
               </div>
-              <StudioScene />
             </div>
+          </div>
+          <div className="scenery">
+            <Trail
+              mood={
+                active
+                  ? 'encouraging'
+                  : length === 5
+                    ? 'encouraging'
+                    : length === 20
+                      ? 'thoughtful'
+                      : 'curious'
+              }
+            />
+            {!done && <Experiment key={c.id} id={c.id} launch={launch} cta={cta} />}
           </div>
         </section>
         <aside className="desk-side">
@@ -349,9 +374,6 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
             <span className="outward" aria-hidden="true">
               ↗
             </span>
-          </a>
-          <a className="customize" href="#Setup">
-            {p.survey ? 'Edit learning preferences' : 'Personalize your desk'} ↗
           </a>
         </aside>
       </div>
@@ -398,7 +420,7 @@ export function Summary({ p }: { p: Progress }) {
   if (!v || !v.closed || !log.length)
     return (
       <section className="wrapup">
-        <Companion />
+        <Iris className="companion" mood="sleepy" />
         <h1>Take a breather</h1>
         <p>Start a session from your briefing when you’re ready.</p>
         <a className="action" href="#Briefing">
@@ -423,7 +445,7 @@ export function Summary({ p }: { p: Progress }) {
   const back = target ? concepts[target.concept] : next
   return (
     <section className="wrapup">
-      <Companion mood={earned.length ? 'joy' : 'ready'} />
+      <Iris className="companion" mood={earned.length ? 'proud' : 'encouraging'} />
       <div className="studio-eyebrow">Session complete</div>
       <h1>That’s a good place to pause.</h1>
       <p>

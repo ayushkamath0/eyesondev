@@ -4,7 +4,15 @@
 
 Start on the briefing. A session suggests two checks for five minutes, four for ten or up to seven for twenty. The estimate never starts a timer. Finishing a stage or completing a review offers an earlier stopping point. Wrap up whenever you like. The latest recap uses actual attempts and first independent builds. The calendar uses local dates. An empty day has no effect on the progression rules. Saved records active practice days rather than monitoring page visits.
 
-Pip, the original desk lamp, responds to attempts. The larger celebrations use evidence already accepted by the progression engine. An early revisit does not count as a successful delayed recall. A project finish requires the learner to confirm that they built and checked their own version. This is a self-report. Creating or exporting a brief alone never earns it.
+Iris responds to attempts with a change of expression and a short gesture. The larger celebrations use evidence already accepted by the progression engine. An early revisit does not count as a successful delayed recall. A project finish requires the learner to confirm that they built and checked their own version. This is a self-report. Creating or exporting a brief alone never earns it.
+
+### Prediction and exploration
+
+Warm up with Iris opens one unscored prediction for the current concept. After choosing a value, vary a single input and compare the picture with the calculation. Six local examples cover equal division, pagination, range, median, removals and symmetric difference. News previews offer a related model only on the three source-linked journeys. A plus button opens context where the edition provides it.
+
+The prediction and slider values live in React component state. They never enter the attempt log, tutor payload or account synchronization. The graded lesson only offers this extra explanation after a response or after requesting assistance. Navigating to a later level still respects the existing exploration and prerequisite rules. Motion respects the studio preference, the operating system and visibility.
+
+Run `npm test` for model and progression checks. After `npm run build`, run `node tests/iris.mjs` for keyboard, touch, status, motion, fallback and accessibility checks with Chrome. The script writes local results under `validation/iris`.
 
 Today's discoveries select the leading project story and up to two other publishers, preferring stories from the last 30 days for those slots. Publication dates are visible. Following uses explicit publisher interests. Saved in the reading controls filters the current edition. The Saved navigation item also keeps older snapshots and project artifacts. To reset, choose Interests, restore reading defaults and apply. Learning choices remain separate.
 

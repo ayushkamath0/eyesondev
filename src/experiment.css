@@ -1,0 +1,133 @@
+body:has(.experiment[open]) {
+  overflow: hidden;
+}
+.experiment {
+  width: min(540px, 94vw);
+  background: var(--paper);
+  color: var(--ink);
+  border: none;
+  border-radius: 24px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 16px clamp(16px, 3vw, 32px) 24px;
+  overscroll-behavior: contain;
+  margin: auto;
+}
+.experiment::backdrop {
+  background: rgb(9 19 50/0.55);
+}
+.experiment .close-experiment {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  font-size: 1.6rem;
+}
+.experiment .prediction {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 20px;
+}
+.experiment .prediction h2 {
+  font-size: var(--title);
+  line-height: 1.25;
+}
+.options {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.options button {
+  background: var(--field);
+  border: 1px solid var(--edge);
+  text-align: center;
+  font-size: var(--sub);
+  font-weight: 640;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.options button:hover,
+.options button[data-state='try'] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: currentColor;
+}
+.options button[data-state='right'] {
+  color: var(--reverse);
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.experiment [role='status'] {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: var(--small);
+}
+.play-model {
+  margin: 16px 0;
+  max-width: 32rem;
+  width: 100%;
+  padding: 16px;
+  background: var(--field);
+  border-radius: 16px;
+}
+.model {
+  width: 100%;
+  fill: var(--ink);
+  text-anchor: middle;
+  display: block;
+  font-size: 13px;
+  font-weight: 580;
+}
+.model rect,
+.model text {
+  transition:
+    fill 0.2s,
+    width 0.2s,
+    x 0.2s;
+}
+.model text[text-anchor='start'] {
+  text-anchor: start;
+}
+.play-model label {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--small);
+}
+.play-model b {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.play-model input[type='range'] {
+  display: block;
+  cursor: pointer;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.play-model p {
+  margin: 8px 0 0;
+  font-size: var(--small);
+}
+.play-model output {
+  color: var(--accent);
+  font-weight: 570;
+}
+@media (max-width: 480px) {
+  .experiment .prediction {
+    grid-template-columns: 22% 1fr;
+    gap: 8px;
+  }
+  .experiment .prediction h2 {
+    font-size: 1.125rem;
+  }
+  .experiment .split {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .experiment .action {
+    font-size: var(--small);
+    padding: 12px;
+  }
+}
