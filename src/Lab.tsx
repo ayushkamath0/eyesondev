@@ -303,7 +303,7 @@ export function Lab({
             <h2>Test output</h2>
             <span role="status">{status}</span>
           </div>
-          <div role="status" className="label">
+          <div role="status" className="label" data-error={!!result?.error}>
             {result?.error ||
               (passed === undefined ? 'Ready to run' : passed + ' / ' + c.tests.length + ' passed')}
           </div>
@@ -316,7 +316,7 @@ export function Lab({
                     {c.id}({input.join(', ')})
                   </code>
                   <span>Expect {expected}</span>
-                  <b>
+                  <b data-result={row ? (row.answer === expected ? 'pass' : 'fail') : undefined}>
                     {row
                       ? row.answer === expected
                         ? 'Pass'

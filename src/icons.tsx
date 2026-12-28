@@ -40,30 +40,73 @@ export function Icon({
 }
 export function Logo() {
   return (
-    <svg width="41" height="34" viewBox="0 0 44 34" aria-hidden="true">
+    <svg width="39" height="32" viewBox="0 0 44 34" aria-hidden="true">
       <path d="M0 17Q22-13 44 17Q22 47 0 17" fill="currentColor" />
-      <circle cx="22" cy="17" r="12" fill="#9788ff" />
-      <circle cx="22" cy="17" r="6.5" fill="#18152e" />
-      <circle cx="26" cy="13" r="3" fill="#dbff89" />
+      <circle cx="22" cy="17" r="11" fill="var(--brass)" />
+      <circle cx="22" cy="17" r="6.5" fill="var(--plate)" />
+      <circle cx="26" cy="13" r="3" fill="var(--linen)" />
     </svg>
   )
 }
-const drawings = [
-  '<svg viewBox="0 0 350 328" aria-hidden="true"><defs><pattern id="dotsID" width="12" height="12" patternUnits="userSpaceOnUse"><circle fill="#46348e" opacity=".28" cx="3" cy="3" r="1"/></pattern></defs><path fill="url(#dotsID)" d="M12 40h325v250H12z"/><path fill="none" stroke="#5544c5" stroke-dasharray="5 4" d="M40 84v140M306 84v145M173 22v278M19 235l154 74 154-74"/><g transform="translate(173 211)"><path d="M-133 0 0-62 133 0v11L0 73-133 11Z" fill="#352979" stroke="#271d57" stroke-width="2"/><path d="M0 62 133 0v10L0 72Z" fill="#7966ed"/><path d="M-133 0 0-62 133 0 0 62Z" stroke="#31236b" stroke-width="2" fill="#7966ed"/><g transform="matrix(.58 .27 -.58 .27 0 0)"><path d="M-101 -36h66" stroke-width="9" stroke="#332771"/><path d="M-101 -23h128" stroke-width="5" stroke="#332771"/><path d="M-101 -10h169" stroke-width="5" stroke="#332771"/><path d="M-101 3h106" stroke-width="5" stroke="#332771"/><path d="M-101 16h147" stroke-width="5" stroke="#332771"/><path d="M-101 29h188" stroke-width="5" stroke="#332771"/></g><circle cx="0" cy="53" r="2.5" fill="#29225d"/></g><g transform="translate(173 148)"><path d="M-133 0 0-62 133 0v11L0 73-133 11Z" fill="#352979" stroke="#271d57" stroke-width="2"/><path d="M0 62 133 0v10L0 72Z" fill="#7966ed"/><path d="M-133 0 0-62 133 0 0 62Z" stroke="#31236b" stroke-width="2" fill="#b1a6ff"/><g transform="matrix(.58 .27 -.58 .27 0 0)"><path d="M-101 -36h66" stroke-width="9" stroke="#332771"/><path d="M-101 -23h128" stroke-width="5" stroke="#332771"/><path d="M-101 -10h169" stroke-width="5" stroke="#332771"/><path d="M-101 3h106" stroke-width="5" stroke="#332771"/><path d="M-101 16h147" stroke-width="5" stroke="#332771"/><path d="M-101 29h188" stroke-width="5" stroke="#332771"/></g><circle cx="0" cy="53" r="2.5" fill="#29225d"/></g><g transform="translate(173 85)"><path d="M-133 0 0-62 133 0v11L0 73-133 11Z" fill="#352979" stroke="#271d57" stroke-width="2"/><path d="M0 62 133 0v10L0 72Z" fill="#7966ed"/><path d="M-133 0 0-62 133 0 0 62Z" stroke="#31236b" stroke-width="2" fill="#faf8ff"/><g transform="matrix(.58 .27 -.58 .27 0 0)"><path d="M-101 -36h66" stroke-width="9" stroke="#7966ed"/><path d="M-101 -23h128" stroke-width="5" stroke="#7966ed"/><path d="M-101 -10h169" stroke-width="5" stroke="#7966ed"/><path d="M-101 3h106" stroke-width="5" stroke="#7966ed"/><path d="M-101 16h147" stroke-width="5" stroke="#7966ed"/><path d="M-101 29h188" stroke-width="5" stroke="#7966ed"/></g><circle cx="0" cy="53" r="2.5" fill="#29225d"/></g><g opacity="1" transform="translate(252 107)"><circle r="31" fill="#30245a"/><circle cy="-4" r="30" fill="#d9f887" stroke="#30245a" stroke-width="2"/><path d="M-13-4H13M3-14 13-4 3 6" stroke="#251e43" stroke-width="4" fill="none"/></g></svg>',
-  '<svg viewBox="0 0 350 328" aria-hidden="true"><defs><pattern id="dotsID" width="12" height="12" patternUnits="userSpaceOnUse"><circle fill="#46348e" opacity=".28" cx="3" cy="3" r="1"/></pattern></defs><path fill="url(#dotsID)" d="M12 40h325v250H12z"/><path fill="none" stroke="#5544c5" stroke-dasharray="5 4" d="M40 84v140M306 84v145M173 22v278M19 235l154 74 154-74"/><g stroke="#2b2455" stroke-width="4" stroke-linejoin="round"><path transform="translate(6 8)" d="M90 240V126L175 75 260 126V240L175 280Z M90 126L175 170 260 126M175 170V280" fill="#352979"/><path d="M90 240V126L175 75 260 126V240L175 280Z M90 126L175 170 260 126M175 170V280" fill="#4286d6"/><circle cx="90" cy="126" r="13" fill="#fff"/><circle cx="175" cy="170" r="13" fill="#dbfb85"/><circle cx="260" cy="126" r="13" fill="#fff"/></g><g opacity="0" transform="translate(252 107)"><circle r="31" fill="#30245a"/><circle cy="-4" r="30" fill="#d9f887" stroke="#30245a" stroke-width="2"/><path d="M-13-4H13M3-14 13-4 3 6" stroke="#251e43" stroke-width="4" fill="none"/></g></svg>',
-  '<svg viewBox="0 0 350 328" aria-hidden="true"><defs><pattern id="dotsID" width="12" height="12" patternUnits="userSpaceOnUse"><circle fill="#46348e" opacity=".28" cx="3" cy="3" r="1"/></pattern></defs><path fill="url(#dotsID)" d="M12 40h325v250H12z"/><path fill="none" stroke="#5544c5" stroke-dasharray="5 4" d="M40 84v140M306 84v145M173 22v278M19 235l154 74 154-74"/><g stroke="#2b2455" stroke-width="4" stroke-linejoin="round"><path transform="translate(6 8)" d="M75 100H275M75 165H275M75 230H275" fill="#352979"/><path d="M75 100H275M75 165H275M75 230H275" fill="#d38040"/><circle cx="125" cy="100" r="13" fill="#fff"/><circle cx="220" cy="165" r="13" fill="#dbfb85"/><circle cx="150" cy="230" r="13" fill="#fff"/></g><g opacity="0" transform="translate(252 107)"><circle r="31" fill="#30245a"/><circle cy="-4" r="30" fill="#d9f887" stroke="#30245a" stroke-width="2"/><path d="M-13-4H13M3-14 13-4 3 6" stroke="#251e43" stroke-width="4" fill="none"/></g></svg>',
-  '<svg viewBox="0 0 350 328" aria-hidden="true"><defs><pattern id="dotsID" width="12" height="12" patternUnits="userSpaceOnUse"><circle fill="#46348e" opacity=".28" cx="3" cy="3" r="1"/></pattern></defs><path fill="url(#dotsID)" d="M12 40h325v250H12z"/><path fill="none" stroke="#5544c5" stroke-dasharray="5 4" d="M40 84v140M306 84v145M173 22v278M19 235l154 74 154-74"/><g stroke="#2b2455" stroke-width="4" stroke-linejoin="round"><path transform="translate(6 8)" d="M75 70H255V250H75Z M165 70V250M75 160H255M75 70L255 250" fill="#352979"/><path d="M75 70H255V250H75Z M165 70V250M75 160H255M75 70L255 250" fill="#6e65d2"/><circle cx="75" cy="70" r="13" fill="#fff"/><circle cx="165" cy="160" r="13" fill="#dbfb85"/><circle cx="255" cy="250" r="13" fill="#fff"/></g><g opacity="0" transform="translate(252 107)"><circle r="31" fill="#30245a"/><circle cy="-4" r="30" fill="#d9f887" stroke="#30245a" stroke-width="2"/><path d="M-13-4H13M3-14 13-4 3 6" stroke="#251e43" stroke-width="4" fill="none"/></g></svg>',
-  '<svg viewBox="0 0 350 328" aria-hidden="true"><defs><pattern id="dotsID" width="12" height="12" patternUnits="userSpaceOnUse"><circle fill="#46348e" opacity=".28" cx="3" cy="3" r="1"/></pattern></defs><path fill="url(#dotsID)" d="M12 40h325v250H12z"/><path fill="none" stroke="#5544c5" stroke-dasharray="5 4" d="M40 84v140M306 84v145M173 22v278M19 235l154 74 154-74"/><g stroke="#2b2455" stroke-width="4" stroke-linejoin="round"><path transform="translate(6 8)" d="M60 75H285V250H60ZM60 112H285M95 155L125 180 95 205M145 207H225" fill="#352979"/><path d="M60 75H285V250H60ZM60 112H285M95 155L125 180 95 205M145 207H225" fill="#fff"/><circle cx="84" cy="94" r="5" fill="#fff"/><circle cx="103" cy="94" r="5" fill="#dbfb85"/><circle cx="122" cy="94" r="5" fill="#fff"/></g><g opacity="0" transform="translate(252 107)"><circle r="31" fill="#30245a"/><circle cy="-4" r="30" fill="#d9f887" stroke="#30245a" stroke-width="2"/><path d="M-13-4H13M3-14 13-4 3 6" stroke="#251e43" stroke-width="4" fill="none"/></g></svg>',
-  '<svg viewBox="0 0 350 328" aria-hidden="true"><defs><pattern id="dotsID" width="12" height="12" patternUnits="userSpaceOnUse"><circle fill="#46348e" opacity=".28" cx="3" cy="3" r="1"/></pattern></defs><path fill="url(#dotsID)" d="M12 40h325v250H12z"/><path fill="none" stroke="#5544c5" stroke-dasharray="5 4" d="M40 84v140M306 84v145M173 22v278M19 235l154 74 154-74"/><g stroke="#2b2455" stroke-width="4" stroke-linejoin="round"><path transform="translate(6 8)" d="M75 258V172H121V258ZM152 258V110H198V258ZM229 258V62H275V258Z" fill="#352979"/><path d="M75 258V172H121V258ZM152 258V110H198V258ZM229 258V62H275V258Z" fill="#7966ed"/><circle cx="98" cy="135" r="13" fill="#fff"/><circle cx="175" cy="73" r="13" fill="#dbfb85"/><circle cx="252" cy="25" r="13" fill="#fff"/></g><g opacity="0" transform="translate(252 107)"><circle r="31" fill="#30245a"/><circle cy="-4" r="30" fill="#d9f887" stroke="#30245a" stroke-width="2"/><path d="M-13-4H13M3-14 13-4 3 6" stroke="#251e43" stroke-width="4" fill="none"/></g></svg>',
-]
-import { useId } from 'react'
+
+// Small, two-ink prints. The same plates crop to a landscape strip or a taller project cover.
 export function Art({ index, lead = false }: { index: number; lead?: boolean }) {
-  const id = useId()
+  const plate = index % 3
   return (
-    <div
-      aria-hidden="true"
-      className={lead ? 'art' : 'asideArt'}
-      dangerouslySetInnerHTML={{ __html: drawings[index].replaceAll('dotsID', 'pattern' + id) }}
-    />
+    <div className={lead ? 'art' : 'asideArt'} aria-hidden="true">
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" fill="none">
+        <rect
+          width="400"
+          height="180"
+          fill={['var(--sand)', 'var(--plate)', 'var(--clay)'][plate]}
+        />
+        <g transform={index > 2 ? 'translate(400 0) scale(-1 1)' : undefined}>
+          {plate === 0 ? (
+            <>
+              <circle cx="114" cy="76" r="56" fill="var(--clay)" />
+              {Array.from({ length: 13 }, (_, n) => (
+                <path
+                  key={n}
+                  transform={'translate(0 ' + n * 10 + ')'}
+                  d="M70 72 226 -6 354 58 198 136Z"
+                  fill={n === 0 ? 'var(--linen)' : 'var(--sand)'}
+                  stroke="var(--plate)"
+                  strokeWidth="1.6"
+                />
+              ))}
+              <path d="M132 72 226 25 292 58 198 105Z" fill="var(--plate)" />
+              <path d="M132 72 226 25 226 58 165 89Z" fill="var(--clay)" />
+            </>
+          ) : plate === 1 ? (
+            <>
+              <circle cx="258" cy="77" r="59" fill="var(--brass)" />
+              {Array.from({ length: 26 }, (_, i) => (
+                <path
+                  key={i}
+                  d={`M-8 ${48 + i * 6} C120 ${202 - i * 7} 172 ${-114 + i * 14} 246 ${62 + i * 4} S370 ${94 + i * 2} 410 ${44 + i * 3}`}
+                  stroke="var(--linen)"
+                  strokeWidth="1.25"
+                />
+              ))}
+            </>
+          ) : (
+            <>
+              {Array.from({ length: 9 }, (_, i) => (
+                <g key={i} transform={'translate(' + (i * 34 - 24) + ' ' + (153 - i * 17) + ')'}>
+                  <path d="M0 0 68 -34 152 8 84 42Z" fill="var(--linen)" />
+                  <path d="M84 42 152 8v205H84Z" fill="var(--plate)" />
+                  <path
+                    d="M0 0 84 42v34L0 34Z"
+                    fill="var(--clay)"
+                    stroke="var(--plate)"
+                    strokeWidth="1.5"
+                  />
+                </g>
+              ))}
+            </>
+          )}
+        </g>
+      </svg>
+    </div>
   )
 }

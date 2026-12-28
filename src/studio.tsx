@@ -179,6 +179,14 @@ function Calendar({ p }: { p: Progress }) {
 }
 export const visitLink = (v: Visit) => '#Study|' + v.concept + '|' + v.stage
 const outcomes = ['Two quick checks', 'Four focused checks', 'Up to seven checks and a build']
+const headlines = [
+  'Split a time budget between workers.',
+  'Count pages without skipping items.',
+  'Measure the spread of run times.',
+  'Find the median of three timings.',
+  'Find what’s missing from a list.',
+  'Track changes between two lists.',
+]
 export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
   const { data, set } = useStudio()
   const [now, tick] = useState(Date.now)
@@ -218,7 +226,7 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
     closed: false,
   }
   const current = active ?? fresh
-  const task = done ? 'Make it yours' : c.name
+  const task = done ? 'Shape your own project.' : headlines[c.id]
   const note = review
     ? 'One recall and feedback'
     : s.next === 5
@@ -226,13 +234,8 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
       : outcomes[timeIndex]
   return (
     <>
-      <div className="daily-title split">
-        <h1>Your daily briefing</h1>
-        <a href="#Setup">{p.survey ? 'Edit learning preferences' : 'Personalize your desk'} ↗</a>
-      </div>
       <div className="day-grid">
         <section className="ritual">
-          <StudioScene />
           <div className="ritual-copy">
             <div className="studio-eyebrow">
               <span aria-hidden="true">✦</span>{' '}
@@ -243,67 +246,72 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                   : active || resume
                     ? 'Pick up here'
                     : 'Today’s practice'}{' '}
-              · {c.language}
+              · {c.language} · {c.name}
             </div>
-            <h2>{task}</h2>
+            <h1>{task}</h1>
             <p>{done ? 'Build a project around a problem you care about.' : c.goal}</p>
-            {!done && (
-              <div className="session-settings">
-                {!active ? (
-                  <div role="group" className="durations" aria-label="Study session length">
-                    {minutes.map((n) => (
-                      <button
-                        type="button"
-                        key={n}
-                        aria-pressed={length === n}
-                        onClick={() => set({ time: n })}
-                      >
-                        {n} min
-                      </button>
-                    ))}
+            <div className="session-row">
+              <div>
+                {!done && (
+                  <div className="session-settings">
+                    {!active ? (
+                      <div role="group" className="durations" aria-label="Study session length">
+                        {minutes.map((n) => (
+                          <button
+                            type="button"
+                            key={n}
+                            aria-pressed={length === n}
+                            onClick={() => set({ time: n })}
+                          >
+                            {n} min
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <span>
+                        {length} min · {active.ids.length} checks so far
+                      </span>
+                    )}
+                    <small>{note}</small>
                   </div>
-                ) : (
-                  <span>
-                    {length} min · {active.ids.length} checks so far
-                  </span>
                 )}
-                <small>{note}</small>
+                <button
+                  className="action"
+                  onClick={() => {
+                    if (done) {
+                      location.hash = project
+                      return
+                    }
+                    set({ visit: current })
+                    location.hash = visitLink(current)
+                  }}
+                >
+                  {done
+                    ? 'Open workshop'
+                    : active || resume
+                      ? 'Resume session'
+                      : review
+                        ? 'Start review'
+                        : 'Start session'}{' '}
+                  <span aria-hidden="true">→</span>
+                </button>
+                {active && (
+                  <a
+                    className="pause"
+                    href="#Summary"
+                    onClick={() => set({ visit: { ...active, closed: true } })}
+                  >
+                    Wrap up
+                  </a>
+                )}
+                {v?.closed && v.ids.length > 0 && (
+                  <a className="pause" href="#Summary">
+                    Last recap
+                  </a>
+                )}
               </div>
-            )}
-            <button
-              className="action"
-              onClick={() => {
-                if (done) {
-                  location.hash = project
-                  return
-                }
-                set({ visit: current })
-                location.hash = visitLink(current)
-              }}
-            >
-              {done
-                ? 'Open workshop'
-                : active || resume
-                  ? 'Resume session'
-                  : review
-                    ? 'Start review'
-                    : 'Start session'}{' '}
-              <span aria-hidden="true">→</span>
-            </button>
-            {active && (
-              <a
-                className="pause"
-                href="#Summary"
-                onClick={() => set({ visit: { ...active, closed: true } })}
-              >
-                Wrap up
-              </a>
-            )}
-            {v?.closed && v.ids.length > 0 && (
-              <a className="pause" href="#Summary">
-                Last recap
-              </a>
-            )}
+              <StudioScene />
+            </div>
           </div>
         </section>
         <aside className="desk-side">
@@ -316,7 +324,9 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
               <strong>{due.length ? due.length + ' ready to review' : 'Review queue'}</strong>
               <small>{due.length ? due[0].name : 'All clear for today'}</small>
             </div>
-            ↗
+            <span className="outward" aria-hidden="true">
+              ↗
+            </span>
           </a>
           <a href={project}>
             <span className="desk-symbol">
@@ -336,7 +346,12 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
               </strong>
               <small>{draft?.values.name || subject.project!.name}</small>
             </div>
-            ↗
+            <span className="outward" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+          <a className="customize" href="#Setup">
+            {p.survey ? 'Edit learning preferences' : 'Personalize your desk'} ↗
           </a>
         </aside>
       </div>

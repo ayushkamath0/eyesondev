@@ -1,12 +1,15 @@
 import { readFileSync as read, writeFileSync } from 'node:fs'
 const file = (name) => read('dist/' + name, 'utf8')
 const inline = (text) => JSON.stringify(text).replaceAll('<', '\\u003c')
-const notices = ['react', 'react-dom', 'scheduler', 'vite']
-  .map((pkg) => {
-    const path = 'node_modules/' + pkg + (pkg === 'vite' ? '/LICENSE.md' : '/LICENSE')
-    return pkg + '\n' + read(path, 'utf8').split(/\r?\n##? /)[0]
-  })
-  .join('\n\n')
+const notices =
+  ['react', 'react-dom', 'scheduler', 'vite']
+    .map((pkg) => {
+      const path = 'node_modules/' + pkg + (pkg === 'vite' ? '/LICENSE.md' : '/LICENSE')
+      return pkg + '\n' + read(path, 'utf8').split(/\r?\n##? /)[0]
+    })
+    .join('\n\n') +
+  '\n\nInter\n' +
+  read('src/fonts/OFL.txt', 'utf8')
 writeFileSync('dist/notices.txt', notices)
 const html = file('index.html').replace(
   '</body>',

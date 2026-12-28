@@ -409,12 +409,18 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   function feature(picks: Story[]) {
     return (
       <section className="picks">
-        <h2>Today’s discoveries</h2>
+        <div className="split pick-heading">
+          <h2>Today’s discoveries</h2>
+          <span className="small">
+            {picks.length} {picks.length === 1 ? 'story' : 'stories'}
+          </span>
+        </div>
         <div className="feature discoveries">
           {picks.map((a, i) => {
             const age = Math.max(0, Math.floor((now - Date.parse(a.published)) / 86400000))
             return (
               <article className={i ? 'pick' : 'lead pick'} key={a.url}>
+                <Art index={i} />
                 <div className="split">
                   <div className="label">
                     <span className={'sigil tone' + i}>{publishers[a.source].mark}</span>
@@ -483,22 +489,37 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     return (
       <>
         <div className="day-line split">
-          <span>
-            {new Date().toLocaleDateString('en-US', {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
+          <span className="today">
+            <Icon name="sun" />{' '}
+            <span className="long-date">
+              {new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </span>
+            <span className="short-date">
+              {new Date().toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </span>
           </span>
           <button onClick={() => go('Sources')}>
-            {bundled
-              ? 'Bundled snapshot'
-              : partial
-                ? 'Partial sources'
-                : stale
-                  ? 'Refresh delayed'
-                  : 'Last success'}{' '}
-            · {checked(last)}
+            {bundled ? (
+              'Bundled snapshot'
+            ) : partial ? (
+              'Partial sources'
+            ) : stale ? (
+              'Refresh delayed'
+            ) : (
+              <span className="refresh-label">Last success </span>
+            )}
+            <span className="refresh-time">
+              <span aria-hidden="true"> · </span>
+              <Icon name="clock" size={15} /> {checked(last)}
+            </span>
           </button>
         </div>
         <Daily p={progress} work={work} />
@@ -808,19 +829,21 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             <a className="study-link" href="#Setup">
               Edit learning preferences →
             </a>
-            <StudioOptions />
-            <Profile
-              prefs={reader.prefs}
-              apply={(v) => {
-                update({ ...reader, prefs: v })
-                feed('For you')
-                setLatest(false)
-                setFilter('All publishers')
-                setCategory('All categories')
-                setCount(10)
-                go('Briefing')
-              }}
-            />
+            <div className="preferences">
+              <StudioOptions />
+              <Profile
+                prefs={reader.prefs}
+                apply={(v) => {
+                  update({ ...reader, prefs: v })
+                  feed('For you')
+                  setLatest(false)
+                  setFilter('All publishers')
+                  setCategory('All categories')
+                  setCount(10)
+                  go('Briefing')
+                }}
+              />
+            </div>
           </>
         )
       case 'Projects':
@@ -957,6 +980,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 key={n}
                 aria-current={
                   page === n ||
+                  (n === 'Briefing' && ['Article', 'Why'].includes(page)) ||
                   (n === 'Learn' && ['Setup', 'Study', 'Method', 'Summary'].includes(page)) ||
                   (n === 'Projects' && ['Project', 'Workshop', 'Lab'].includes(page))
                     ? 'page'
@@ -978,7 +1002,11 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             >
               <Icon name={dark ? 'sun' : 'moon'} size={19} />
             </button>
-            <button className="pill" onClick={() => go('Interests')}>
+            <button
+              className="pill"
+              aria-current={page === 'Interests' ? 'page' : undefined}
+              onClick={() => go('Interests')}
+            >
               <Icon name="settings" size={16} />
               Interests
             </button>
