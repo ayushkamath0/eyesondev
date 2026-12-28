@@ -6,7 +6,9 @@ export const threshold = 0.8
 export const day = 86400000
 export const goals = ['Build an API client', 'Analyze measurements', 'Debug a migration']
 export const backgrounds = ['Just starting', 'Some projects', 'Working developer']
-export const minutes = [5, 15, 30]
+export const minutes = [5, 10, 20]
+export const duration = (value?: number) =>
+  value === 5 ? 5 : value === 20 || value === 30 ? 20 : 10
 export type Survey = {
   known: string[]
   track: number
@@ -19,7 +21,7 @@ export const initial: Survey = {
   track: 0,
   goal: 0,
   experience: backgrounds[0],
-  time: 15,
+  time: 10,
 }
 export function preference(p: Preferences, s?: Survey) {
   if (!s) return p
@@ -65,7 +67,7 @@ export function validateProgress(p: Progress) {
         index(s.track, 3) &&
         index(s.goal, 3) &&
         backgrounds.includes(s.experience) &&
-        minutes.includes(s.time))) &&
+        [...minutes, 15, 30].includes(s.time))) &&
     p.log.every(
       (a) =>
         a &&
@@ -97,6 +99,8 @@ export function state(log: Attempt[], id: number) {
     revisit = false
   const evidence = new Map<number, boolean>()
   const history = log.filter((a) => a.concept === id)
+  const builds: Attempt[] = [],
+    recalls: Attempt[] = []
   let misses = 0
   for (const a of history) {
     if (a.assisted || a.mode === 'explore') continue
@@ -107,6 +111,7 @@ export function state(log: Attempt[], id: number) {
         interval = 0
         due = a.at
       } else if (a.at >= due) {
+        if (!revisit && a.mode === 'review') recalls.push(a)
         interval = revisit ? 0 : Math.min(intervals.length - 1, interval + 1)
         revisit = false
         due = a.at + day * intervals[interval]
@@ -122,6 +127,7 @@ export function state(log: Attempt[], id: number) {
         evidence.get(4)
       ) {
         passed++
+        builds.push(a)
         evidence.clear()
         interval = 0
         misses = 0
@@ -154,7 +160,7 @@ export function state(log: Attempt[], id: number) {
         : score < 5 * threshold
           ? [...evidence].find(([, pass]) => !pass)![0]
           : 5))
-  return { passed, history, score, revisit, due, next, evidence, misses }
+  return { passed, history, score, revisit, due, next, evidence, misses, builds, recalls }
 }
 export function plan(p: Progress, now: number) {
   const stats = concepts.map((c) => state(p.log, c.id))

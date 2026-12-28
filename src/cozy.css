@@ -1,0 +1,706 @@
+body {
+  --paper: #faf8f3;
+  --surface: #fffefa;
+  --ink: #261f35;
+  --dim: #665f70;
+  --line: #e2dcd5;
+  --tint: #f0ebff;
+  --accent: #6043ac;
+  --hero: #e9e3ff;
+  --warm: #ffe3be;
+  --amber: #934112;
+  --shadow: 0 3px 0 #51372308, 0 6px 15px #482c1605;
+  --studio: #eae4ff;
+  --sky: #ac9ce6;
+  --horizon: #ffd6ad;
+  --hills: #e5a59b;
+  --far: #ae91ca;
+  --city: #8072af;
+  --trim: #a794d6;
+  --wood: #eeb48c;
+  --drawing: #b56a67;
+}
+body.dark {
+  --paper: #1a1821;
+  --surface: #27232f;
+  --ink: #fff5e6;
+  --dim: #c4bacb;
+  --line: #463f50;
+  --accent: #c5b4ff;
+  --hero: #ded6fd;
+  --tint: #3c3257;
+  --warm: #58392c;
+  --amber: #ffc084;
+  --studio: #352e50;
+  --sky: #252145;
+  --horizon: #9e6f91;
+  --hills: #744e78;
+  --far: #56446e;
+  --city: #322a4a;
+  --trim: #62537a;
+  --wood: #694154;
+  --drawing: #d39169;
+}
+body .nav button[aria-current] {
+  color: var(--accent);
+}
+main.wrap {
+  padding-top: 27px;
+}
+.day-line {
+  color: var(--dim);
+  font-size: 13px;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.day-line span,
+.studio-eyebrow {
+  font:
+    600 12px/1.5 Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.day-line span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.day-line span:before {
+  content: '';
+  display: inline-block;
+  background: #ffae52;
+  box-shadow: inset 0 -3px #de7338;
+  border-radius: 50%;
+  width: 13px;
+  height: 13px;
+}
+.dark .day-line span:before {
+  background: #ffdf9c;
+  box-shadow: inset -4px 2px var(--paper);
+}
+.daily-title {
+  margin: 8px 0 24px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.daily-title h1,
+.wrapup h1 {
+  font:
+    500 clamp(38px, 4.6vw, 60px)/1.06 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.daily-title a,
+.calendar a,
+.pause {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(302px, 1fr);
+  gap: 20px;
+}
+.ritual,
+.desk-side,
+.discoveries .pick,
+.wrapup,
+.studio-settings,
+.library {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  min-width: 0;
+}
+.ritual {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(112deg, var(--studio) 44%, transparent),
+    radial-gradient(ellipse at 72% 60%, #ffd3a0 0, transparent 53%), var(--studio);
+  border-color: #9172cf45;
+  display: flex;
+  align-items: center;
+}
+.dark .ritual {
+  background: radial-gradient(ellipse at 76% 58%, #ba734b88, transparent 42%), var(--studio);
+}
+.still-life {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 56%;
+  height: 100%;
+  z-index: -1;
+}
+.ritual-copy {
+  box-sizing: content-box;
+  padding: 32px 0 34px clamp(24px, 3vw, 42px);
+  width: 44%;
+}
+.studio-eyebrow span {
+  font-size: 20px;
+  color: #ae561b;
+  vertical-align: middle;
+}
+.dark .studio-eyebrow span {
+  color: #ffcb78;
+}
+.ritual h2,
+.picks h2,
+.library h2 {
+  font:
+    500 clamp(38px, 3.55vw, 51px)/1.04 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 8px 0 13px;
+  text-wrap: balance;
+}
+.ritual p {
+  color: var(--ink);
+  line-height: 1.45;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.durations {
+  display: inline-flex;
+  padding: 3px;
+  background: #ffffff94;
+  border: 1px solid #9c83c964;
+  border-radius: 10px;
+  gap: 2px;
+}
+.dark .durations {
+  background: #221e37;
+}
+.durations button {
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.durations [aria-pressed='true'] {
+  color: white;
+  background: #684ab8;
+  box-shadow: 0 2px 4px #3f245533;
+}
+.dark .durations [aria-pressed='true'] {
+  background: #c5b4ff;
+  color: #221730;
+}
+.session-settings {
+  margin: 20px 0 18px;
+}
+.session-settings small {
+  display: block;
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.ritual .action {
+  padding: 13px 20px;
+  font-size: 15px;
+  gap: 24px;
+  background: #2e2348;
+  color: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #1d1432;
+}
+.ritual .action span {
+  font: 20px/1 system-ui;
+}
+.dark .ritual .action {
+  background: #ffce92;
+  color: #291e37;
+}
+.pause {
+  display: inline-block;
+  margin: 8px;
+}
+.desk-side {
+  padding: 23px 24px 12px;
+  display: flex;
+  flex-direction: column;
+  position: static;
+}
+.calendar h3 {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.calendar a {
+  font-size: 13px;
+}
+.calendar ol {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1px;
+}
+.calendar li {
+  display: grid;
+  text-align: center;
+  gap: 6px;
+  font: 500 12px/1.4 system-ui;
+  color: var(--dim);
+}
+.calendar b {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--paper);
+  width: clamp(27px, 2.35vw, 33px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.calendar [aria-current] b {
+  background: var(--warm);
+  box-shadow: inset 0 0 0 1px #d68346;
+  color: var(--amber);
+  font-weight: 700;
+}
+.calendar li.active b {
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: bold;
+}
+.desk-side > a {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 0;
+  text-decoration: none;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+}
+.desk-side strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.desk-side small {
+  display: block;
+  font-size: 14px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.desk-symbol {
+  background: var(--tint);
+  color: var(--accent);
+  padding: 10px;
+  display: grid;
+  border-radius: 12px;
+}
+.desk-side > a:last-child .desk-symbol {
+  background: var(--warm);
+  color: var(--amber);
+}
+.picks h2,
+.library h2 {
+  font-size: clamp(30px, 3vw, 37px);
+  margin: 34px 0 18px;
+}
+.feature.discoveries {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.discoveries .pick {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 20px 22px;
+  gap: 18px;
+  color: var(--ink);
+  justify-content: normal;
+}
+.pick h3 {
+  font:
+    600 20px/1.26 'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.pick h3 button {
+  letter-spacing: inherit;
+}
+.discoveries .pick .label {
+  font:
+    600 15px/1.3 'Segoe UI',
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.pick small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dim);
+  margin-top: 2px;
+}
+.sigil {
+  font:
+    bold 17px/1 Consolas,
+    monospace;
+  display: grid;
+  place-items: center;
+  background: var(--warm);
+  color: var(--amber);
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+.tone1 {
+  background: var(--tint);
+  color: var(--accent);
+}
+.tone2 {
+  background: #d6efdc;
+  color: #235f44;
+}
+.discoveries .save {
+  background: var(--paper);
+  color: var(--dim);
+}
+body .save[aria-pressed='true'],
+.discoveries .lead .save[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.pick-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  justify-content: space-between;
+}
+.discoveries .pick-foot .link {
+  color: var(--accent);
+}
+.discoveries .pick-foot .link:last-child {
+  color: var(--dim);
+  font-size: 13px;
+}
+.rail {
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.section.split {
+  flex-wrap: wrap;
+}
+.studio-settings,
+.library {
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.studio-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.studio-settings input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.studio-settings select {
+  padding: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+}
+.companion {
+  width: 88px;
+  height: 96px;
+  overflow: visible;
+  display: block;
+}
+.wrapup {
+  max-width: 680px;
+  margin: 4vh auto;
+  padding: clamp(24px, 4vw, 50px);
+}
+.wrapup h1 {
+  font-size: clamp(36px, 4vw, 50px);
+  margin: 12px 0;
+}
+.wrapup p {
+  margin: 16px 0;
+}
+@media (max-width: 1090px) {
+  .day-grid {
+    grid-template-columns: minmax(0, 1fr) 288px;
+    gap: 16px;
+  }
+  .desk-side {
+    padding: 20px 18px 8px;
+  }
+  .ritual-copy {
+    width: 49%;
+    padding: 24px 0 26px 24px;
+  }
+  .still-life {
+    width: 50%;
+  }
+  .durations button {
+    padding: 8px 10px;
+  }
+  .feature.discoveries {
+    gap: 12px;
+  }
+  .discoveries .pick {
+    padding: 16px;
+  }
+  .pick h3 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 930px) {
+  .day-grid {
+    display: block;
+  }
+  .ritual-copy {
+    width: 44%;
+    padding: 26px 0 30px 28px;
+  }
+  .still-life {
+    width: 56%;
+  }
+  .desk-side {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    padding: 16px 18px;
+    align-items: center;
+    margin-top: 16px;
+    gap: 18px;
+  }
+  .desk-side > a {
+    display: block;
+    border-left: 1px solid var(--line);
+    border-top: 0;
+    padding: 0 0 0 14px;
+    font-size: 0;
+  }
+  .desk-symbol {
+    display: none;
+  }
+  .calendar ol {
+    margin: 8px 0 0;
+  }
+  .desk-side strong {
+    font-size: 15px;
+  }
+  .calendar h3 {
+    font-size: 16px;
+  }
+  .feature.discoveries {
+    grid-template-columns: 1fr;
+  }
+  .discoveries .pick {
+    gap: 12px;
+    padding: 16px 20px;
+  }
+  .pick-foot {
+    justify-content: flex-start;
+    gap: 24px;
+  }
+}
+@media (max-width: 700px) {
+  .desk-side {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .calendar {
+    grid-column: 1/-1;
+  }
+  .desk-side > a {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+  .day-line button {
+    font-size: 12px;
+  }
+  .daily-title h1 {
+    font-size: 36px;
+  }
+  .daily-title {
+    margin-bottom: 16px;
+  }
+  .ritual-copy {
+    width: 55%;
+    padding-left: 20px;
+  }
+  .still-life {
+    width: 48%;
+  }
+  .studio-eyebrow {
+    font-size: 11px;
+  }
+  .session-settings small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 540px) {
+  main.wrap {
+    padding-top: 20px;
+  }
+  .day-line {
+    display: grid;
+  }
+  .daily-title a {
+    font-size: 13px;
+  }
+  .ritual-copy {
+    width: auto;
+    box-sizing: border-box;
+    padding: 20px 18px 22px;
+  }
+  .ritual h2 {
+    font-size: 36px;
+    max-width: 100%;
+  }
+  .ritual p {
+    font-size: 15px;
+  }
+  .session-settings {
+    margin: 18px 0 16px;
+  }
+  .still-life {
+    width: 52%;
+    right: -3%;
+  }
+  .session-settings small {
+    max-width: 46%;
+  }
+  .durations button {
+    padding: 7px 12px;
+  }
+  .ritual .action {
+    padding: 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .pause {
+    display: block;
+    margin: 12px 0 0;
+  }
+  .desk-side {
+    margin-top: 12px;
+  }
+  .desk-side small {
+    font-size: 13px;
+  }
+  .picks h2 {
+    margin-top: 26px;
+  }
+  .calendar b {
+    width: 30px;
+  }
+  .section.split .rail {
+    gap: 10px 14px;
+  }
+  .daily-title {
+    display: block;
+  }
+  .daily-title h1 {
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .still-life {
+    width: 46%;
+    right: -3%;
+  }
+  .ritual h2 {
+    font-size: 31px;
+  }
+  .durations button {
+    padding: 7px 10px;
+  }
+  .desk-side {
+    padding: 15px;
+  }
+  .calendar b {
+    width: 26px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) :is(.pick, .action, .desk-side a, .tab, .durations button, .save) {
+    transition:
+      transform 0.18s,
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  body:not(.still) .reader-body {
+    animation: enter 0.28s ease-out;
+  }
+  body:not(.still) .blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.8s 2;
+  }
+  body:not(.still) .steam {
+    animation: curl 3s ease-out;
+  }
+  @media (hover: hover) {
+    body:not(.still) :is(.action, .pick):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px #35174e14;
+    }
+    .desk-side a:hover strong {
+      text-decoration: underline;
+    }
+  }
+}
+@keyframes enter {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: none;
+  }
+}
+.day-line span {
+  color: var(--ink);
+}
+@keyframes blink {
+  0%,
+  84%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  87% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes curl {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

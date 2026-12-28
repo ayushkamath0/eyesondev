@@ -12,6 +12,10 @@ Choose whether to merge guest progress. Sync uploads preferences, saved article 
 
 ## Local data
 
+The daily studio uses `eyes.studio.v1` for a guest's session length, latest session attempt IDs, goal, display and sound options, self-reported completed projects and any independent solutions they explicitly keep. Use Remove local copy in Saved to forget a solution. No code is automatically uploaded. The optional account view keeps these extra studio fields in memory only and offers code download instead. Existing attempts and drafts still follow the account rules above.
+
+Practice history and the calendar derive from local activity dates and recorded work. The app sends no engagement analytics. The optional reminder is an in-app notice only, with no background scheduler, push permission or email. The milestone sound is generated locally on request. Sound and reminders default to off. The motion switch respects the operating system's reduced-motion setting.
+
 The existing `eyes.reader.v1` key holds interests, theme and bookmarks. Workshop answers and the original project snapshot use `eyes.workshop.v1`. Explicit editor saves use `eyes.code.<exercise>`. Up to 30 accepted idea selections use `eyes.plan.v1` with the article URL, headline and date. Changing the article metadata or prompt version invalidates the match. Keep private information and credentials out of these inputs. Local browser data is unencrypted, accessible to other users of the same browser profile and scripts on this origin. Clear site data to remove it. Reset editor changes the editor buffer. Save again to replace a saved version. Markdown and code downloads stay on the user's device until removed.
 
 ## Experimental bring-your-own-key (BYOK) provider

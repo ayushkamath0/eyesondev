@@ -16,6 +16,9 @@ import { journeys, lessons, signature } from './lessons'
 import { execute } from './sandbox'
 import type { Draft } from './drafts'
 import { Art } from './icons'
+import { useStudio, finishCheck, visitLink } from './studio'
+import { chime, Milestones, CodeCopy, Response } from './Wins'
+import { duration } from './progress'
 type Props = {
   progress: Progress
   save: (p: Progress) => void
@@ -37,13 +40,18 @@ function Read({ c }: { c: Concept }) {
   )
 }
 function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
-  const [s, set] = useState(progress.survey ?? initial)
+  const studio = useStudio()
+  const [s, set] = useState({
+    ...(progress.survey ?? initial),
+    time: duration(studio.data.time ?? progress.survey?.time),
+  })
   return (
     <form
       className="path survey"
       onSubmit={(e) => {
         e.preventDefault()
         save({ ...progress, survey: s, skipped: false })
+        studio.set({ time: s.time })
         jump('Learn')
       }}
     >
@@ -130,6 +138,7 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
   )
 }
 export function Dashboard(props: Props) {
+  const { data } = useStudio()
   const { progress: p, work, open, account } = props
   const [now, time] = useState(Date.now)
   useEffect(() => {
@@ -138,7 +147,7 @@ export function Dashboard(props: Props) {
   }, [])
   const { stats, next, due } = plan(p, now),
     s = stats[next.id],
-    m = p.survey?.time ?? 15
+    m = duration(data.time ?? p.survey?.time)
   const done = stats.every((t) => t.passed === 4) && !due.length
   const queue = due.slice(0, Math.min(3, Math.floor(m / 4)))
   const track = next.track
@@ -163,6 +172,11 @@ export function Dashboard(props: Props) {
             Skip for now
           </button>
         </div>
+      )}
+      {data.visit && !data.visit.closed && (
+        <p>
+          <a href={visitLink(data.visit)}>Resume session · {concepts[data.visit.concept].name} →</a>
+        </p>
       )}
       <section className="desk">
         <div>
@@ -233,6 +247,7 @@ export function Dashboard(props: Props) {
                       <a href={'#' + route(c, st.revisit ? 'review' : Math.min(3, st.passed))}>
                         {c.name} →
                       </a>
+                      <Milestones passed={st.passed} active={!gap} />
                       <span>
                         {st.revisit
                           ? 'Review needed'
@@ -275,9 +290,9 @@ export function Dashboard(props: Props) {
                 ? review
                   ? 'Try one recall and read the feedback.'
                   : 'Try two predictions and explain one result.'
-                : m === 15
-                  ? 'Spend five minutes on recall, then ten on a trace or code check.'
-                  : 'Use ten minutes for recall, ten for a build and ten for your project brief.'}
+                : m === 10
+                  ? 'Try four focused checks. Talk through a boundary case.'
+                  : 'Review one idea, try a build and revisit your project brief.'}
             </p>
             <p>
               {stats.filter((t) => t.history.length).length} concepts practiced ·{' '}
@@ -374,7 +389,9 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
   const review = stage === 'review' && !!st.passed
   const level = review ? st.passed - 1 : /^[0-3]$/.test(stage) ? Number(stage) : 0
   const explore = !review && (gap || level !== st.passed || st.revisit)
-  const [result, report] = useState<{ a: Attempt; message: string }>()
+  const { data, set } = useStudio()
+  const visit = data.visit?.concept === c.id && data.visit.stage === stage ? data.visit : undefined
+  const [result, report] = useState<{ a: Attempt; message: string; code?: string }>()
   const [mixed, mix] = useState(false)
   const earlier = stats.flatMap((s, i) => (i !== c.id && s.passed && !s.revisit ? [i] : []))
   const prior = earlier[(level + c.id) % earlier.length] ?? -1
@@ -393,6 +410,7 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
   const [seed, bump] = useState(0)
   const sent = result?.a
   const promoted = sent?.mode === 'check' && st.passed > level
+  const finished = visit?.closed && sent && visit.ids.includes(sent.id)
   const move = () => {
     if (sent?.mode === 'mix') mix(true)
     setHelp(false)
@@ -402,6 +420,17 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
   return (
     <div className="path">
       <a href="#Learn">← Learning desk</a>
+      {visit && !visit.closed && (
+        <div className="session-meter">
+          <span>
+            {visit.length} min session · {visit.ids.length} of up to {visit.limit} checks
+          </span>
+          <progress aria-label="Session checks" max={visit.limit} value={visit.ids.length} />
+          <a href="#Summary" onClick={() => set({ visit: { ...visit, closed: true } })}>
+            Wrap up
+          </a>
+        </div>
+      )}
       <div className="path-grid">
         <section>
           <div className="label">
@@ -441,19 +470,20 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
           )}
           {result && sent ? (
             <div
-              className="check feedback"
+              className={'check feedback ' + (sent.correct ? 'positive' : 'reflect')}
               tabIndex={-1}
               ref={(el) => {
                 el?.focus()
               }}
             >
+              <Response p={p} a={sent} />
               <div className="label">
                 {sent.mode === 'explore'
                   ? 'Exploration'
                   : sent.assisted
                     ? 'Assisted practice'
                     : 'Independent'}{' '}
-                · {kinds[sent.kind]}
+                · {sent.kind === 5 ? 'Code check' : kinds[sent.kind]}
               </div>
               <h2>
                 {promoted
@@ -463,14 +493,17 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
                     : 'Try another angle'}
               </h2>
               <p>{result.message}</p>
+              {promoted && result.code && <CodeCopy a={sent} code={result.code} />}
               <p>
-                {sent.confidence === 2 && !sent.correct
-                  ? 'You felt sure. Trace the boundary that changed the result.'
-                  : sent.confidence === 0 && sent.correct
-                    ? 'Right, despite some uncertainty. Explain which step convinced you.'
-                    : sent.correct
-                      ? 'Your prediction held up. What would change the result?'
-                      : 'Compare your prediction with the rule. Which assumption changed?'}
+                {promoted
+                  ? 'What would you test before using this in your own project?'
+                  : sent.confidence === 2 && !sent.correct
+                    ? 'You felt sure. Trace the boundary that changed the result.'
+                    : sent.confidence === 0 && sent.correct
+                      ? 'Right, despite some uncertainty. Explain which step convinced you.'
+                      : sent.correct
+                        ? 'Your prediction held up. What would change the result?'
+                        : 'Compare your prediction with the rule. Which assumption changed?'}
               </p>
               {!sent.correct && (
                 <>
@@ -487,7 +520,11 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
                 <p>Guidance recorded separately. Try a fresh independent check when ready.</p>
               )}
               <div className="learn-actions">
-                {promoted || (sent.mode === 'review' && sent.correct && !sent.assisted) ? (
+                {finished ? (
+                  <a href="#Summary" className="action">
+                    Session recap →
+                  </a>
+                ) : promoted || (sent.mode === 'review' && sent.correct && !sent.assisted) ? (
                   <>
                     <a href="#Learn" className="action">
                       Next recommendation →
@@ -509,9 +546,25 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
               task={task}
               help={help}
               assist={() => setHelp(true)}
-              submit={(a, message) => {
-                save({ ...p, log: [...p.log, a] })
-                report({ a, message })
+              submit={(a, message, code) => {
+                const next = { ...p, log: [...p.log, a] }
+                const result = plan(next, a.at).stats[a.concept]
+                const win =
+                  result.builds.some((b) => b.id === a.id) ||
+                  result.recalls.some((b) => b.id === a.id)
+                if (win && data.sound) chime()
+                if (visit && !visit.closed)
+                  set({
+                    visit: finishCheck(
+                      visit,
+                      c.id,
+                      stage,
+                      a,
+                      win || (a.mode === 'review' && a.correct && !a.assisted),
+                    ),
+                  })
+                save(next)
+                report({ a, message, code })
               }}
             />
           )}
@@ -534,7 +587,12 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
             </p>
             <p>
               {st.passed ? levels[st.passed - 1] + ' demonstrated. ' : ''}
-              {st.passed < 4 && (
+              {promoted && st.due > 0 && (
+                <>
+                  Next review · {short(st.due)}. Take a break or try applying this in your project.
+                </>
+              )}
+              {!promoted && !review && st.passed < 4 && (
                 <>
                   Current stage · {st.evidence.size} of 5 checks attempted independently. {st.score}{' '}
                   correct. Pass the design decision and at least four checks, then the code task.
@@ -572,7 +630,7 @@ function Check({
   task: Task
   help: boolean
   assist: () => void
-  submit: (a: Attempt, msg: string) => void
+  submit: (a: Attempt, msg: string, code?: string) => void
 }) {
   const { c, level, mode, kind, variant } = task
   const coding = kind === 5
@@ -632,6 +690,7 @@ function Check({
         assisted: help || !own,
       },
       message,
+      coding ? answer : undefined,
     )
   }
   return (

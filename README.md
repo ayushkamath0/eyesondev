@@ -12,7 +12,9 @@ Open [Projects](https://eyesondev.vercel.app/#Projects) for guided workshops, th
 
 ### Try the local demo in a minute
 
-**Review branch** · Open [Learn](http://127.0.0.1:4173/#Learn) for a skippable survey, three learning paths, independent code checks and spaced reviews. Guest mode needs no service, AI or account. See [learning design, optional sync and tests](ADAPTIVE.md).
+**Studio preview** · From the [local briefing](http://127.0.0.1:4173/), choose 5, 10 or 20 minutes and start a session. Visit [Learn](http://127.0.0.1:4173/#Learn) to pick a skill or revisit a concept. Saved holds your practice journal and project artifacts. Guest mode needs no service, AI or account. See [learning design, optional sync and tests](ADAPTIVE.md).
+
+[Daytime desk](evidence/studio-day.png) · [Late-night desk](evidence/studio-night.png) · [Mobile](evidence/studio-mobile.png) · [First independent build](evidence/studio-first.png)
 
 After [setup](#reproduce-locally), open [Projects](http://127.0.0.1:4173/#Projects). Choose **Count every page**, then **Explore project** and **Make it yours**. In **Open sandbox**, run the starter. Inspect the 23-item case and ask the tutor a question. Return to the workshop to shape a different use case, save it and export the brief. Two more journeys cover Python benchmark data and TypeScript diagnostics.
 

@@ -68,6 +68,8 @@ async function device(user) {
     if (req.method() === 'GET') return send(old ? [old] : [])
     const body = req.postDataJSON()
     assert.ok(!JSON.stringify(body).includes('session-' + user))
+    assert.ok(!Object.hasOwn(body.data, 'studio'))
+    assert.ok(!JSON.stringify(body).includes('local-only-solution'))
     if (old) assert.equal(url.searchParams.get('revision'), 'eq.' + old.revision)
     rows.set(user, body)
     return send([body])
@@ -92,7 +94,19 @@ async function device(user) {
 try {
   const a = await device('one')
   await a.click(/Skip for now/)
+  await a.p.goto(local + '#Interests')
+  await a.p.getByLabel('Weekly goal').selectOption('3')
+  await a.p.evaluate(() => {
+    const local = JSON.parse(localStorage.getItem('eyes.studio.v1'))
+    local.solutions.fixture = 'local-only-solution'
+    localStorage.setItem('eyes.studio.v1', JSON.stringify(local))
+  })
+  await a.p.goto(local + '#Learn')
   await a.open(true)
+  await a.p.goto(local + '#Interests')
+  assert.equal(await a.p.getByLabel('Weekly goal').inputValue(), '0')
+  await a.p.getByLabel('Weekly goal').selectOption('5')
+  assert.equal(await a.p.evaluate(() => JSON.parse(localStorage.getItem('eyes.studio.v1')).goal), 3)
   await a.click(/Sync now/)
   await a.p.getByText(/Progress synced/).waitFor()
   assert.equal(rows.get('one').data.progress.skipped, true)
@@ -124,6 +138,8 @@ try {
   await a.click(/Delete account/)
   await a.click(/Confirm permanent/)
   await a.p.getByText(/Account deleted/).waitFor()
+  await a.p.goto(local + '#Interests')
+  assert.equal(await a.p.getByLabel('Weekly goal').inputValue(), '3')
   assert.ok(deleted && !rows.has('one'))
   console.log(
     'Intercepted PKCE, explicit merge, isolated guest restore, two users, two devices, stale sync, sign-out and deletion passed',

@@ -26,6 +26,9 @@ import {
 import notice from '../public/rust-license.txt?raw'
 import './style.css'
 import './study.css'
+import './cozy.css'
+import { Library } from './Wins'
+import { StudioProvider, StudioOptions, Daily, Summary, Reminder } from './studio'
 import { Learning } from './Study'
 import { useAccount } from './Account'
 import { loadProgress, preference, progressKey } from './progress'
@@ -134,6 +137,12 @@ function Profile({ prefs, apply }: { prefs: Preferences; apply: (v: Preferences)
         ))}
       </select>
       <br />
+      <button
+        className="link"
+        onClick={() => setChoice({ ...defaults, topics: [...defaults.topics] })}
+      >
+        Reset reading preferences to defaults
+      </button>
       <button className="action" onClick={() => apply(choice)}>
         Update briefing {arrow}
       </button>
@@ -149,6 +158,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   const [progress, saveProgress] = useState(loadProgress)
   const prefs = preference(reader.prefs, progress.survey)
   const [storageError, warn] = useState(false)
+  const [mode, feed] = useState('For you')
   const [latest, setLatest] = useState(false),
     [filter, setFilter] = useState('All publishers'),
     [category, setCategory] = useState('All categories'),
@@ -294,7 +304,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           adds 1.
           <br />
           Interests {3 * x.matches.length} + freshness {x.freshness.toFixed(2)} + difficulty{' '}
-          {x.level}. The featured story has the highest preference score among project plans. For
+          {x.level}. The featured story has the highest preference score among project plans. The
+          other two daily picks prefer different publishers with stories from the last 30 days. For
           you adds {editorialWeight(a)} editorial points for this headline and shows one story per
           publisher per round. Latest uses publication date only.
         </details>
@@ -320,6 +331,28 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       </div>
     )
   }
+  function follow(a: Story) {
+    const on = reader.prefs.topics.includes(a.source)
+    return (
+      <button
+        className="link follow-source"
+        aria-pressed={on}
+        onClick={() =>
+          update({
+            ...reader,
+            prefs: {
+              ...reader.prefs,
+              topics: on
+                ? reader.prefs.topics.filter((x) => x !== a.source)
+                : [...reader.prefs.topics, a.source],
+            },
+          })
+        }
+      >
+        {on ? '✓ Following' : '+ Follow'} {publisherLabel(a.source)}
+      </button>
+    )
+  }
   function row(a: Story) {
     const i = names.indexOf(a.source) % 3
     return (
@@ -335,6 +368,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           <h2>
             <button onClick={() => go('Article', a)}>{label(a)}</button>
           </h2>
+          {follow(a)}
           {a.summary ? (
             <p className="desc">{a.summary}</p>
           ) : (
@@ -372,47 +406,42 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       </article>
     )
   }
-  function feature(a: Story) {
-    const p = a.project!
+  function feature(picks: Story[]) {
     return (
-      <section className="feature">
-        <article className="lead">
-          <div className="split">
-            <div className="label">
-              <Icon name="layers" />
-              {publisherLabel(a.source)} &nbsp;/&nbsp; {day(a.published)}
-            </div>
-            {bookmark(a)}
-          </div>
-          <div>
-            <h2 className="headline">
-              <button onClick={() => go('Article', a)}>{label(a)}</button>
-            </h2>
-            <p>{a.summary}</p>
-          </div>
-          <Art index={p.art} lead />
-          <div className="flex leadfoot">
-            <button className="action" onClick={() => go('Article', a)}>
-              Read brief {arrow}
-            </button>
-            <button className="link" onClick={() => go('Why', a)}>
-              <Icon name="info" size={16} />
-              Why this?
-            </button>
-          </div>
-        </article>
-        <article className="project">
-          <div className="label">
-            <Icon name="code" size={21} />
-            From this story
-          </div>
-          <h2>{p.name}</h2>
-          <p>{p.pitch}</p>
-          <Meta p={p} />
-          <button className="action" onClick={() => go('Project', a)}>
-            Explore project {arrow}
-          </button>
-        </article>
+      <section className="picks">
+        <h2>Today’s discoveries</h2>
+        <div className="feature discoveries">
+          {picks.map((a, i) => {
+            const age = Math.max(0, Math.floor((now - Date.parse(a.published)) / 86400000))
+            return (
+              <article className={i ? 'pick' : 'lead pick'} key={a.url}>
+                <div className="split">
+                  <div className="label">
+                    <span className={'sigil tone' + i}>{publishers[a.source].mark}</span>
+                    <div>
+                      {publisherLabel(a.source)}
+                      <small>
+                        {age === 0 ? 'Past 24 hours' : age < 7 ? age + 'd ago' : day(a.published)}
+                      </small>
+                    </div>
+                  </div>
+                  {bookmark(a)}
+                </div>
+                <h3>
+                  <button onClick={() => go('Article', a)}>{label(a)}</button>
+                </h3>
+                <div className="pick-foot">
+                  <button className="link" onClick={() => go(a.project ? 'Project' : 'Article', a)}>
+                    {a.project ? 'Explore project' : 'Read brief'} {arrow}
+                  </button>
+                  <button className="link" onClick={() => go('Why', a)}>
+                    Why this?
+                  </button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
       </section>
     )
   }
@@ -422,11 +451,18 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       setFilter('All publishers')
       setCount(10)
     }
-    const featured = lead && !latest && filter === 'All publishers' && category === 'All categories'
+    const featured =
+      lead &&
+      mode === 'For you' &&
+      !latest &&
+      filter === 'All publishers' &&
+      category === 'All categories'
     const list = briefingOrder(
       articles.filter(
         (a) =>
           (!featured || a !== lead) &&
+          (mode !== 'Following' || reader.prefs.topics.includes(a.source)) &&
+          (mode !== 'Saved' || saved.some((v) => v.story.url === a.url)) &&
           (filter === 'All publishers' || a.source === filter) &&
           (category === 'All categories' || publishers[a.source].category === category),
       ),
@@ -435,23 +471,59 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       latest,
       featured ? lead : undefined,
     )
+    const picks = featured && lead ? [lead] : []
+    if (featured) {
+      const recent = list.filter((a) => now - Date.parse(a.published) <= 30 * 86400000)
+      for (const story of [...recent, ...list]) {
+        if (!picks.some((a) => a.source === story.source)) picks.push(story)
+        if (picks.length === 3) break
+      }
+    }
+    const remaining = list.filter((a) => !picks.includes(a))
     return (
       <>
-        {heading('Your briefing')}
-        {featured && feature(lead)}
+        <div className="day-line split">
+          <span>
+            {new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </span>
+          <button onClick={() => go('Sources')}>
+            {bundled
+              ? 'Bundled snapshot'
+              : partial
+                ? 'Partial sources'
+                : stale
+                  ? 'Refresh delayed'
+                  : 'Last success'}{' '}
+            · {checked(last)}
+          </button>
+        </div>
+        <Daily p={progress} work={work} />
+        {!!picks.length && feature(picks)}
         <section>
           <div className="section split">
             <h2>
-              {featured ? 'More to read' : latest ? 'Latest articles' : 'Recommended reading'}
+              {latest
+                ? 'Latest articles'
+                : mode === 'Following'
+                  ? 'Following'
+                  : mode === 'Saved'
+                    ? 'Saved stories'
+                    : 'More to read'}
             </h2>
             <div className="rail">
-              {['For you', 'Latest'].map((l, i) => (
+              {['For you', 'Following', 'Latest', 'Saved'].map((l) => (
                 <button
                   key={l}
-                  className={'tab ' + (!!i === latest ? 'selected' : '')}
-                  aria-pressed={!!i === latest}
+                  className={'tab ' + (mode === l ? 'selected' : '')}
+                  aria-pressed={mode === l}
+                  aria-label={l === 'Saved' ? 'Saved stories' : l}
                   onClick={() => {
-                    setLatest(!!i)
+                    feed(l)
+                    setLatest(l === 'Latest')
                     setCount(10)
                   }}
                 >
@@ -495,11 +567,21 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               </select>
             </div>
           </div>
-          <div className="feed">{list.slice(0, count).map(row)}</div>
-          {!list.length && <p className="empty">No articles in this selection.</p>}
-          {count < list.length && (
+          <div className="feed">{remaining.slice(0, count).map(row)}</div>
+          {!remaining.length && (
+            <p className="empty">
+              {mode === 'Following' ? (
+                <a href="#Interests">Choose publishers to follow in Interests.</a>
+              ) : mode === 'Saved' ? (
+                <a href="#Saved">See your library for saved snapshots from earlier editions.</a>
+              ) : (
+                'No more articles in this selection.'
+              )}
+            </p>
+          )}
+          {count < remaining.length && (
             <button className="pill more" onClick={() => setCount(count + 10)}>
-              Show more · {list.length - count} remaining
+              Show more · {remaining.length - count} remaining
             </button>
           )}
         </section>
@@ -532,6 +614,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             </div>
             <h1>{build ? p.name : label(a)}</h1>
             <p className="intro">{build ? p.pitch : a.summary}</p>
+            {follow(a)}
             {practice ? (
               <div>
                 <a className="study-link" href={'#Study|' + journeys.indexOf(practice) * 2 + '|0'}>
@@ -664,6 +747,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   }
   function contents() {
     switch (page) {
+      case 'Summary':
+        return <Summary p={progress} />
       case 'Setup':
       case 'Method':
       case 'Learn':
@@ -723,10 +808,12 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             <a className="study-link" href="#Setup">
               Edit learning preferences →
             </a>
+            <StudioOptions />
             <Profile
               prefs={reader.prefs}
               apply={(v) => {
                 update({ ...reader, prefs: v })
+                feed('For you')
                 setLatest(false)
                 setFilter('All publishers')
                 setCategory('All categories')
@@ -777,6 +864,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 ? 'Sync to keep your saved articles and projects.'
                 : 'Your articles and projects stay in this browser.',
             )}
+            <Library p={progress} work={work} />
             {resume()}
             {saved.length ? (
               saved.map((v) => {
@@ -865,7 +953,17 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           </button>
           <nav aria-label="Main" className="nav">
             {pages.map((n) => (
-              <button key={n} aria-current={page === n ? 'page' : undefined} onClick={() => go(n)}>
+              <button
+                key={n}
+                aria-current={
+                  page === n ||
+                  (n === 'Learn' && ['Setup', 'Study', 'Method', 'Summary'].includes(page)) ||
+                  (n === 'Projects' && ['Project', 'Workshop', 'Lab'].includes(page))
+                    ? 'page'
+                    : undefined
+                }
+                onClick={() => go(n)}
+              >
                 {n}
                 {n === 'Saved' && saved.length ? ' (' + saved.length + ')' : ''}
               </button>
@@ -909,9 +1007,14 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             Stale data · Some feeds are overdue. Check source dates {arrow}
           </button>
         )}
-        <div key={account.epoch} className="reader-body">
-          {contents()}
-        </div>
+        <StudioProvider key={account.epoch} signed={account.signed}>
+          {page !== 'Learn' && page !== 'Study' && page !== 'Summary' && page !== 'Briefing' && (
+            <Reminder p={progress} />
+          )}
+          <div key={route} className="reader-body">
+            {contents()}
+          </div>
+        </StudioProvider>
       </main>
       <footer>
         <div className="wrap split">

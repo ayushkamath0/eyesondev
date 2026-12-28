@@ -1,0 +1,443 @@
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
+import { concepts, levels, kinds } from './curriculum'
+import { journeys } from './lessons'
+import { plan, minutes, duration, type Progress, type Attempt } from './progress'
+import type { Draft } from './drafts'
+import { StudioScene, Companion } from './Lamp'
+type Visit = {
+  concept: number
+  stage: string
+  length: number
+  limit: number
+  ids: string[]
+  closed: boolean
+}
+type Studio = {
+  time?: number
+  motion: boolean
+  sound: boolean
+  goal: number
+  remind: boolean
+  visit?: Visit
+  finished: Record<string, number>
+  solutions: Record<string, string>
+}
+const base: Studio = {
+  motion: true,
+  sound: false,
+  goal: 0,
+  remind: false,
+  finished: {},
+  solutions: {},
+}
+const key = 'eyes.studio.v1'
+function load(signed: boolean): Studio {
+  if (!signed)
+    try {
+      const data = JSON.parse(localStorage.getItem(key) || 'null')
+      if (
+        data &&
+        data.finished &&
+        data.solutions &&
+        (!data.visit || (concepts[data.visit.concept] && Array.isArray(data.visit.ids)))
+      )
+        return { ...base, ...data }
+    } catch {}
+  return base
+}
+type Update = (s: Partial<Studio>) => void
+const Context = createContext<{ data: Studio; set: Update; signed: boolean }>({
+  data: base,
+  set: () => {},
+  signed: false,
+})
+export const useStudio = () => useContext(Context)
+export function StudioProvider({ children, signed }: { children: ReactNode; signed: boolean }) {
+  const [data, change] = useState(() => load(signed))
+  const [error, warn] = useState(false)
+  useEffect(() => {
+    document.body.classList.toggle('still', !data.motion)
+    if (!signed)
+      try {
+        localStorage.setItem(key, JSON.stringify(data))
+        warn(false)
+      } catch {
+        warn(true)
+      }
+  }, [data, signed])
+  return (
+    <Context.Provider
+      value={{ data, set: (update) => change((prev) => ({ ...prev, ...update })), signed }}
+    >
+      {error && (
+        <p role="status">
+          Studio settings and session notes are temporary. Download any code you need.
+        </p>
+      )}
+      {children}
+    </Context.Provider>
+  )
+}
+export function StudioOptions() {
+  const { data, set, signed } = useStudio()
+  return (
+    <section className="studio-settings">
+      <h2>Studio settings</h2>
+      <label>
+        Weekly goal{' '}
+        <select value={data.goal} onChange={(e) => set({ goal: +e.target.value })}>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <option key={n} value={n}>
+              {n === 0 ? 'No goal' : n + ' practice ' + (n === 1 ? 'day' : 'days')}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={data.motion}
+          onChange={(e) => set({ motion: e.target.checked })}
+        />
+        Animate progress and celebrations
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={data.sound}
+          onChange={(e) => set({ sound: e.target.checked })}
+        />
+        Play a soft chime on milestones
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={data.remind}
+          onChange={(e) => set({ remind: e.target.checked })}
+        />
+        Show a quiet review reminder inside the reader
+      </label>
+      <small>
+        System reduced motion always wins.{' '}
+        {signed
+          ? 'Studio options last for this account session.'
+          : 'These settings stay on this device.'}
+      </small>
+    </section>
+  )
+}
+export function Reminder({ p }: { p: Progress }) {
+  const { data } = useStudio()
+  const [hidden, hide] = useState(false)
+  if (hidden || !data.remind || !plan(p, Date.now()).due.length) return null
+  return (
+    <p className="sync-bar">
+      <a href="#Learn">A familiar concept is ready to revisit when you are.</a>
+      <button onClick={() => hide(true)}>Dismiss</button>
+    </p>
+  )
+}
+const dateKey = (at: number) => new Date(at).toDateString()
+function Calendar({ p }: { p: Progress }) {
+  const { data } = useStudio()
+  const today = new Date(),
+    start = today.getDate() - ((today.getDay() + 6) % 7)
+  const week = Array.from(
+    { length: 7 },
+    (_, i) => new Date(today.getFullYear(), today.getMonth(), start + i),
+  )
+  const active = new Set([
+    ...p.log.map((a) => dateKey(a.at)),
+    ...Object.values(data.finished).map(dateKey),
+  ])
+  const days = week.filter((d) => active.has(d.toDateString())).length
+  return (
+    <div className="calendar">
+      <div className="split">
+        <h3>This week</h3>
+        <a href="#Interests">{data.goal ? days + ' of ' + data.goal + ' days' : 'Set a goal'} ↗</a>
+      </div>
+      <ol>
+        {week.map((d) => {
+          const done = active.has(d.toDateString()),
+            current = d.toDateString() === today.toDateString()
+          return (
+            <li
+              key={d.toDateString()}
+              aria-current={current ? 'date' : undefined}
+              className={done ? 'active' : ''}
+              aria-label={d.toDateString() + (done ? ', practiced' : '')}
+            >
+              <span>{d.toLocaleDateString('en', { weekday: 'short' }).slice(0, 1)}</span>
+              <b>{done ? '✓' : d.getDate()}</b>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+export const visitLink = (v: Visit) => '#Study|' + v.concept + '|' + v.stage
+const outcomes = ['Two quick checks', 'Four focused checks', 'Up to seven checks and a build']
+export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
+  const { data, set } = useStudio()
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const t = setInterval(() => tick(Date.now()), 60000)
+    return () => clearInterval(t)
+  }, [])
+  const { next, stats, due } = plan(p, now),
+    v = data.visit
+  const active =
+    v &&
+    !v.closed &&
+    (v.stage === 'review'
+      ? stats[v.concept].passed > 0
+      : stats[v.concept].passed === Number(v.stage))
+      ? v
+      : undefined
+  const last = [...p.log]
+    .reverse()
+    .find((a) => a.mode === 'check' && stats[a.concept].passed === a.level)
+  const resume = last && !due.length ? concepts[last.concept] : undefined
+  const c = active ? concepts[active.concept] : (resume ?? next)
+  const s = stats[c.id]
+  const review = active ? active.stage === 'review' : due[0]?.id === c.id
+  const done = !review && s.passed === 4
+  const length = active?.length ?? duration(data.time ?? p.survey?.time)
+  const timeIndex = minutes.indexOf(length)
+  const draft = work.find((d) => !data.finished[d.story.url])
+  const subject = draft?.story ?? journeys[c.track]
+  const project = '#Workshop|' + encodeURIComponent(subject.url) + '|Briefing'
+  const fresh = {
+    concept: c.id,
+    stage: review ? 'review' : String(s.passed),
+    ids: [],
+    limit: [2, 4, 7][timeIndex],
+    length,
+    closed: false,
+  }
+  const current = active ?? fresh
+  const task = done ? 'Make it yours' : c.name
+  const note = review
+    ? 'One recall and feedback'
+    : s.next === 5
+      ? 'One independent build'
+      : outcomes[timeIndex]
+  return (
+    <>
+      <div className="daily-title split">
+        <h1>Your daily briefing</h1>
+        <a href="#Setup">{p.survey ? 'Edit learning preferences' : 'Personalize your desk'} ↗</a>
+      </div>
+      <div className="day-grid">
+        <section className="ritual">
+          <StudioScene />
+          <div className="ritual-copy">
+            <div className="studio-eyebrow">
+              <span aria-hidden="true">✦</span>{' '}
+              {review
+                ? 'Review'
+                : done
+                  ? 'Your project'
+                  : active || resume
+                    ? 'Pick up here'
+                    : 'Today’s practice'}{' '}
+              · {c.language}
+            </div>
+            <h2>{task}</h2>
+            <p>{done ? 'Build a project around a problem you care about.' : c.goal}</p>
+            {!done && (
+              <div className="session-settings">
+                {!active ? (
+                  <div role="group" className="durations" aria-label="Study session length">
+                    {minutes.map((n) => (
+                      <button
+                        type="button"
+                        key={n}
+                        aria-pressed={length === n}
+                        onClick={() => set({ time: n })}
+                      >
+                        {n} min
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span>
+                    {length} min · {active.ids.length} checks so far
+                  </span>
+                )}
+                <small>{note}</small>
+              </div>
+            )}
+            <button
+              className="action"
+              onClick={() => {
+                if (done) {
+                  location.hash = project
+                  return
+                }
+                set({ visit: current })
+                location.hash = visitLink(current)
+              }}
+            >
+              {done
+                ? 'Open workshop'
+                : active || resume
+                  ? 'Resume session'
+                  : review
+                    ? 'Start review'
+                    : 'Start session'}{' '}
+              <span aria-hidden="true">→</span>
+            </button>
+            {active && (
+              <a
+                className="pause"
+                href="#Summary"
+                onClick={() => set({ visit: { ...active, closed: true } })}
+              >
+                Wrap up
+              </a>
+            )}
+            {v?.closed && v.ids.length > 0 && (
+              <a className="pause" href="#Summary">
+                Last recap
+              </a>
+            )}
+          </div>
+        </section>
+        <aside className="desk-side">
+          <Calendar p={p} />
+          <a href={due.length ? '#Study|' + due[0].id + '|review' : '#Learn'}>
+            <span className="desk-symbol">
+              <Glyph name="review" />
+            </span>
+            <div>
+              <strong>{due.length ? due.length + ' ready to review' : 'Review queue'}</strong>
+              <small>{due.length ? due[0].name : 'All clear for today'}</small>
+            </div>
+            ↗
+          </a>
+          <a href={project}>
+            <span className="desk-symbol">
+              <Glyph name="project" />
+            </span>
+            <div>
+              <strong>
+                {draft
+                  ? [
+                      'Find inspiration',
+                      'Define your idea',
+                      'Set the scope',
+                      'Edit the brief',
+                      'Build & verify',
+                    ][draft.step]
+                  : 'Start a project'}
+              </strong>
+              <small>{draft?.values.name || subject.project!.name}</small>
+            </div>
+            ↗
+          </a>
+        </aside>
+      </div>
+    </>
+  )
+}
+function Glyph({ name }: { name: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      width="22"
+      height="22"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {name === 'review' ? (
+        <path d="M4 10a8 8 0 1 1 .5 6M4 5v5h5m3-3v5l3 2" />
+      ) : (
+        <path d="M3 7V5h7l2 2h9v12H3ZM3 10h18" />
+      )}
+    </svg>
+  )
+}
+export function finishCheck(
+  v: Visit | undefined,
+  id: number,
+  stage: string,
+  a: Attempt,
+  passed: boolean,
+) {
+  if (!v || v.closed || v.concept !== id || v.stage !== stage) return v
+  const ids = [...v.ids, a.id]
+  return { ...v, ids, closed: passed || ids.length >= v.limit }
+}
+export function Summary({ p }: { p: Progress }) {
+  const { data } = useStudio(),
+    v = data.visit
+  const log = p.log.filter((a) => v?.ids.includes(a.id))
+  const { stats, next, due } = plan(p, Date.now())
+  if (!v || !v.closed || !log.length)
+    return (
+      <section className="wrapup">
+        <Companion />
+        <h1>Take a breather</h1>
+        <p>Start a session from your briefing when you’re ready.</p>
+        <a className="action" href="#Briefing">
+          Back to briefing
+        </a>
+      </section>
+    )
+  const earned = stats
+    .flatMap((t) => t.builds.concat(t.recalls))
+    .filter((a) => v.ids.includes(a.id))
+  const seen = [...new Set(log.map((a) => concepts[a.concept].name))]
+  const target = [...log]
+    .reverse()
+    .find(
+      (a) =>
+        !a.correct &&
+        !log.some(
+          (b) =>
+            b.concept === a.concept && b.kind === a.kind && b.correct && !b.assisted && b.at > a.at,
+        ),
+    )
+  const back = target ? concepts[target.concept] : next
+  return (
+    <section className="wrapup">
+      <Companion mood={earned.length ? 'joy' : 'ready'} />
+      <div className="studio-eyebrow">Session complete</div>
+      <h1>That’s a good place to pause.</h1>
+      <p>
+        You practiced <b>{seen.join(' and ')}</b> across {log.length}{' '}
+        {log.length === 1 ? 'check' : 'checks'}.{' '}
+        {log.filter((a) => a.correct && !a.assisted).length} correct independently ·{' '}
+        {log.filter((a) => a.assisted).length} assisted.
+      </p>
+      {earned.map((a) => (
+        <p key={a.id}>
+          <strong>✦ {concepts[a.concept].name}</strong> ·{' '}
+          {a.mode === 'review' ? 'Recalled after a break' : levels[a.level] + ' demonstrated'}
+        </p>
+      ))}
+      <p>
+        {target
+          ? 'Revisit ' + kinds[target.kind].toLowerCase() + ' next time. ' + back.hint
+          : due.length
+            ? 'Next review · ' + back.name
+            : stats[back.id].passed === 4
+              ? 'All paths complete. Your next review is on the calendar.'
+              : 'Next time · ' + back.name + '. ' + back.goal}
+      </p>
+      <div className="path-links">
+        <a className="action" href="#Briefing">
+          Done for today
+        </a>
+        <a href="#Saved">My library</a>
+      </div>
+    </section>
+  )
+}

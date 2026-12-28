@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { download, fields, markdown, startDraft, type Draft, type Field } from './drafts.ts'
 import type { Story } from './rank.ts'
 import { Art } from './icons'
+import { FinishProject } from './Wins'
 
 const stages = ['Inspiration', 'Your idea', 'Scope', 'Project brief', 'Attribution']
 const prompts: Field[][] = [
@@ -173,6 +174,7 @@ export function Workshop({
                 The export includes the source link and original suggestion separately. No ownership
                 claim is made.
               </p>
+              <FinishProject draft={d} />
             </>
           )}
           {practice && (

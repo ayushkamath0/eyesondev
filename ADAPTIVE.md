@@ -1,11 +1,27 @@
 # Learning desk · local review
 
+## Daily studio
+
+Start on the briefing. A session suggests two checks for five minutes, four for ten or up to seven for twenty. The estimate never starts a timer. Finishing a stage or completing a review offers an earlier stopping point. Wrap up whenever you like. The latest recap uses actual attempts and first independent builds. The calendar uses local dates. An empty day has no effect on the progression rules. Saved records active practice days rather than monitoring page visits.
+
+Pip, the original desk lamp, responds to attempts. The larger celebrations use evidence already accepted by the progression engine. An early revisit does not count as a successful delayed recall. A project finish requires the learner to confirm that they built and checked their own version. This is a self-report. Creating or exporting a brief alone never earns it.
+
+Today's discoveries select the leading project story and up to two other publishers, preferring stories from the last 30 days for those slots. Publication dates are visible. Following uses explicit publisher interests. Saved in the reading controls filters the current edition. The Saved navigation item also keeps older snapshots and project artifacts. To reset, choose Interests, restore reading defaults and apply. Learning choices remain separate.
+
+Run `node tests/studio.mjs` after building for guest session resumption, assisted Python median practice, four independent levels, a simulated two-day return, exports, library, project confirmation and responsive accessibility checks. Tests use synthetic decisions and do not measure learning gains.
+
 Open [Learn](http://127.0.0.1:4173/#Learn) after `npm ci`, `npm run build` and `npm run preview`. Or open the generated `EyesOnDev.html` for a portable guest session. The production domain still serves the previous edition.
 
 1. Choose Python, a goal and five minutes. Skip the survey to begin with JavaScript. Experience never unlocks a level.
 2. Predict the range of three readings. Try a wrong answer with high confidence and read the feedback. Use a worked example, then try an alternate example independently.
 3. Explain a design decision, complete the numeric body and return for the next recommendation. Open a later level directly for exploration. Try the guided sandbox to get five levels of help.
 4. Choose **Make it yours** to specify the audience, constraints, alternatives and checks for your project. Export your editable brief with its source and suggestions. Next time, look for a review on the learning desk.
+
+### Studio verification
+
+The local production build, all 35 Node tests, 19 pipeline tests and the PostgreSQL account policy test passed. A Chrome walkthrough passed all 24 levels with 20 mixed checks. Both desktop and mobile guest walkthroughs completed the median transfer task and returned after two simulated days. The two downloaded Python files also passed seven assertions each locally. These are scripted test results, not evidence of learning gains.
+
+The final automated accessibility runs covered 14 studio, 22 adaptive, 16 original workshop and learning, 18 reader and 32 browser compatibility scans. No flagged violations or horizontal overflow remained. Manual review and assistive technology testing still matter. The reader matrix covered Chrome, Edge, Firefox and WebKit at 1440 and 390 CSS pixels. The studio layout and opt-in controls were checked in Chrome at 320, 390, 768, 1024 and 1440. Mobile devices were emulated. The account tests intercepted provider requests. Live sign-in and model inference were not used.
 
 ## Learning design
 
