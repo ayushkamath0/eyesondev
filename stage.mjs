@@ -20,7 +20,7 @@ const root = join(output, 'static')
 mkdirSync(join(root, 'assets'), { recursive: true })
 const security = {
   'Content-Security-Policy':
-    "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "default-src 'self'; connect-src 'self' https://api.groq.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',

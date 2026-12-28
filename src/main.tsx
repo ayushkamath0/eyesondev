@@ -1,5 +1,8 @@
 import { publishers, names, categories, publisherLabel } from './publishers.ts'
 import { loadEdition, validStory } from './edition.ts'
+import { Discover } from './Assist'
+import { loadCache, withIdeas } from './discovery'
+import './learn.css'
 import baseline from '../snapshot.json'
 import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -129,7 +132,9 @@ function Profile({ prefs, apply }: { prefs: Preferences; apply: (v: Preferences)
   )
 }
 function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean }) {
-  const { sources, articles } = edition
+  const { sources } = edition
+  const [cache, setCache] = useState(loadCache)
+  const articles = withIdeas(edition.articles, cache)
   const [reader, update] = useState(load),
     { prefs, dark, saved } = reader
   const [storageError, warn] = useState(false)
@@ -319,6 +324,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         <Art index={p.art} />
         <div>
           <div className="label">
+            {a.generated ? 'AI suggestion · ' : ''}
             {a.tags.slice(0, 2).join(' / ')} · {day(a.published)}
           </div>
           <h2>
@@ -537,8 +543,10 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                     <dd>{p.skills}</dd>
                   </dl>
                   <p className="small">
-                    Time and difficulty are estimates. EyesOnDev drafted this idea with AI
-                    assistance independently of the publisher.
+                    Time and difficulty are estimates.{' '}
+                    {a.generated
+                      ? 'An AI selection using EyesOnDev templates.'
+                      : 'An independent EyesOnDev plan drafted with AI assistance.'}
                   </p>
                   <br />
                   <button className="link" onClick={() => go('Article', a)}>
@@ -605,6 +613,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
               'Project discovery',
               'Build something from a real announcement. Ideas are ordered by your interests, the publication date and your preferred difficulty.',
             )}
+            <Discover articles={articles} changed={setCache} />
             {projects.length ? (
               projects.map(project)
             ) : (

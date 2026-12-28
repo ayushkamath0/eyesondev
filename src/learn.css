@@ -1,0 +1,50 @@
+.assist {
+  margin: 20px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.assist summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.assist label,
+.ai-request label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.assist select,
+.ai-request input {
+  box-sizing: border-box;
+  display: block;
+  width: min(100%, 600px);
+  font: inherit;
+  font-weight: 400;
+  padding: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  margin-top: 6px;
+}
+.assist p,
+.ai-request p {
+  max-width: 68ch;
+  margin: 10px 0;
+}
+.ai-request .small {
+  font-size: 14px;
+  color: var(--dim);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ae630b;
+  outline-offset: 3px;
+}

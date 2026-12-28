@@ -28,6 +28,7 @@ export type Story = {
   headline?: string
   summary?: string
   impact?: string
+  generated?: boolean
   project?: Project
 }
 export type Edition = { articles: Story[]; sources: Source[] }
