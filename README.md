@@ -10,9 +10,9 @@ My individual coursework became a Python, PostgreSQL and React reader. Start wit
 
 Open [Projects](https://eyesondev.vercel.app/#Projects) for guided workshops, three runnable exercises and a five-level tutor. All three journeys work without a key. Experimental bring-your-own-key (BYOK) coaching and discovery are off by default. Shared AI is disabled.
 
-### Try the local demo in a minute
+### Try a learning session
 
-**Studio preview** · Open the [local briefing](http://127.0.0.1:4173/) and choose **Warm up with Iris**. Make a prediction and move the slider to test it. Warm-ups are unscored. Choose 5, 10 or 20 minutes for a session. Visit [Learn](http://127.0.0.1:4173/#Learn) to explore the four levels of a concept. Saved holds your practice journal and project artifacts. Guest mode needs no service, AI or account. See [learning design, optional sync and tests](ADAPTIVE.md).
+Open the [daily briefing](https://eyesondev.vercel.app/) and choose **Warm up with Iris**. Make a prediction and move the slider to test it. The six unscored models cover division, pagination, range, median, removals and symmetric difference. Assisted attempts stay separate from independent demonstrations and later recall. Choose 5, 10 or 20 minutes for a session. Visit [Learn](https://eyesondev.vercel.app/#Learn) to explore the four levels of a concept. Saved holds your practice journal and project artifacts. Guest progress stays in this browser and can be lost if site data is cleared. Hosted sign-in is disabled. The sandbox supports a restricted numeric subset of JavaScript, Python and TypeScript. It cannot run arbitrary projects. Optional BYOK has been tested with simulated provider responses only. See [learning design, optional sync and tests](ADAPTIVE.md).
 
 [Daytime briefing](evidence/iris-day.png) · [Night briefing](evidence/iris-night.png) · [Mobile](evidence/iris-mobile.png) · [Visual warm-up](evidence/iris-warmup.png)
 
@@ -20,7 +20,7 @@ After [setup](#reproduce-locally), open [Projects](http://127.0.0.1:4173/#Projec
 
 [Learning architecture and tests](LEARNING.md) · [Privacy and optional AI](PRIVACY.md)
 
-![Local source-linked project discovery](evidence/learning-projects.png)
+![Iris beside a JavaScript learning activity in the daytime briefing](evidence/iris-day.png)
 
 | Editable workshop on mobile | Numeric exercise on mobile |
 |---|---|
