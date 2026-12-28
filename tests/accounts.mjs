@@ -81,6 +81,7 @@ async function device(user) {
     p,
     click,
     async open(merge = false) {
+      await p.goto(local + '#Interests')
       await click(/Sign in with/)
       await click(merge ? /Merge guest/ : /Open account/)
       await p.getByText(/Sync before closing/).waitFor()

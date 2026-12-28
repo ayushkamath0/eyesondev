@@ -45,6 +45,10 @@ try {
       if (res.issues.length || res.over) console.log(name, width, res)
     }
     const read = () => p.evaluate(() => localStorage.getItem('eyes.study.v1'))
+    await hit(p.locator('.nav').getByText('Learn'))
+    await hit(p.getByText('Skip for now'))
+    await hit(p.locator('.nav').getByText('Today'))
+    await p.locator('.ritual .bubble').waitFor()
     const initial = await read()
     const bubble = p.locator('.ritual .bubble')
     const anim = () =>
@@ -53,7 +57,7 @@ try {
     else {
       await p.locator('.iris.awake').first().waitFor()
       assert.ok((await anim()) > 0)
-      await p.evaluate(() => scrollTo(0, document.body.scrollHeight))
+      await p.evaluate(() => {document.body.style.paddingBottom='120vh';scrollTo(0,document.body.scrollHeight)})
       await p.waitForFunction(
         () => !document.querySelector('.ritual .trail .iris').classList.contains('awake'),
       )
@@ -84,11 +88,12 @@ try {
     await p.keyboard.press('Escape')
     await modal.waitFor({ state: 'hidden' })
     if (!mobile) assert.ok(await bubble.evaluate((el) => el.matches(':focus')))
+    await hit(p.locator('.nav').getByText('Discover'))
     await hit(p.locator('.lead .peek'))
     assert.equal(await p.locator('.lead .peek').getAttribute('aria-expanded'), 'true')
     await scan('story context')
     await hit(p.locator('.lead .save'))
-    await hit(p.locator('.nav').getByText('Saved (1)'))
+    await hit(p.getByText('Library (1)'))
     await p.locator('.story').first().waitFor()
     await hit(p.locator('.nav').getByText('Learn'))
     const steps = p.locator('.climb')

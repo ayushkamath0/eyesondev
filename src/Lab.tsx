@@ -1,6 +1,7 @@
 import { Iris } from './Iris'
 import { useState, useRef, useEffect } from 'react'
 import {
+  lessons,
   canAdvance,
   coaching,
   ext,
@@ -322,6 +323,15 @@ export function Lab({
             {result?.error ||
               (passed === undefined ? 'Ready to run' : passed + ' / ' + c.tests.length + ' passed')}
           </div>
+          {passed === c.tests.length && (
+            <p className="bridge">
+              Guided tests passed.{' '}
+              <a href={'#Study|' + 2 * lessons.findIndex((l) => l.id === c.id) + '|0'}>
+                Try an independent check
+              </a>{' '}
+              or <button onClick={back}>shape your project</button>.
+            </p>
+          )}
           <ul className="checks">
             {c.tests.map(({ input, expected }, i) => {
               const row = result?.results?.[i]

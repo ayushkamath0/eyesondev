@@ -127,8 +127,8 @@ export function Workshop({
               </p>
               <p>{values.difference}</p>
               <p className="small">
-                Edit the suggested title, milestones and checks to match your decisions. Use one
-                milestone per line.
+                These suggestions come from the original project. Replace any milestone outside your
+                scope and write a check for your own use case. Use one milestone per line.
               </p>
             </>
           )}
@@ -182,7 +182,7 @@ export function Workshop({
           )}
           {practice && (
             <div className="practice">
-              <span className="label">Hands-on exercise</span>
+              <span className="label">Hands-on exercise</span>{' '}
               <button className="action" onClick={practice}>
                 Open sandbox →
               </button>

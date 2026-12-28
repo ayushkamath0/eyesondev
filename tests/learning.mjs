@@ -88,7 +88,7 @@ async function exercise(p, c, i, rich) {
       .click()
     assert.ok(read(await (await dl).path()).includes('function pages'))
   }
-  await p.getByRole('button', { name: 'Projects', exact: true }).click()
+  await p.getByRole('button', { name: 'Build', exact: true }).click()
 }
 try {
   for (const [name, engine] of Object.entries(

@@ -35,9 +35,13 @@ import { StudioProvider, StudioOptions, Daily, Summary, Reminder } from './studi
 import { Learning } from './Study'
 import { useAccount } from './Account'
 import './studio.css'
+import './focus.css'
 import { loadProgress, preference, progressKey } from './progress'
 
-const pages = ['Briefing', 'Projects', 'Learn', 'Saved', 'Sources']
+const nav = { Briefing: 'Today', Learn: 'Learn', Projects: 'Build', Discover: 'Discover' }
+const pages = [...Object.keys(nav), 'Saved', 'Sources']
+const titleFor = (key: string) =>
+  nav[key as keyof typeof nav] ?? (key === 'Saved' ? 'Library' : key)
 const cc = 'https://creativecommons.org/licenses/by/4.0/'
 const label = (s: Story) => s.headline || s.title
 const day = (date: string) =>
@@ -187,6 +191,8 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
   const [route, setRoute] = useState(location.hash)
   const [now] = useState(Date.now)
   const [path, slug, origin] = route.slice(1).split('|')
+  const [library, show] = useState('All')
+  const [search, query] = useState('')
   const page = path || 'Briefing',
     back = pages.includes(origin) ? origin : 'Briefing'
   const find = (s: Story) => encodeURIComponent(s.url) === slug
@@ -301,17 +307,11 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         <br />
         {x.matches.length ? 'Matches ' + x.matches.join(', ') + '. ' : 'No direct interest match. '}
         {x.level ? 'The project matches your preferred difficulty. ' : ''}Published{' '}
-        {Math.floor(x.age)} days ago.
+        {day(a.published)}.{' '}
         <details>
-          <summary>Preference score · {x.total.toFixed(2)} points</summary>Each matching interest
-          adds 3 points. Freshness starts at 2 and halves every 14 days. Matching project difficulty
-          adds 1.
-          <br />
-          Interests {3 * x.matches.length} + freshness {x.freshness.toFixed(2)} + difficulty{' '}
-          {x.level}. The featured story has the highest preference score among project plans. The
-          other two daily picks prefer different publishers with stories from the last 30 days. For
-          you adds {editorialWeight(a)} editorial points for this headline and shows one story per
-          publisher per round. Latest uses publication date only.
+          <summary>How stories are selected</summary>Recommendations balance interests, project
+          difficulty, freshness and publisher variety. Choose Latest in Discover for publication
+          order.
         </details>
       </div>
     )
@@ -415,7 +415,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       <section className="picks">
         <div className="split pick-heading">
           <h2>
-            <Icon name="discover" size={28} /> Today’s discoveries
+            <Icon name="discover" size={28} /> Recommended for you
           </h2>
           <span className="small">
             {picks.length} {picks.length === 1 ? 'story' : 'stories'}
@@ -464,6 +464,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       setCount(10)
     }
     const featured =
+      !search.trim() &&
       lead &&
       mode === 'For you' &&
       !latest &&
@@ -472,6 +473,10 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     const list = briefingOrder(
       articles.filter(
         (a) =>
+          (!search.trim() ||
+            (label(a) + ' ' + a.source + ' ' + a.title)
+              .toLowerCase()
+              .includes(search.trim().toLowerCase())) &&
           (!featured || a !== lead) &&
           (mode !== 'Following' || reader.prefs.topics.includes(a.source)) &&
           (mode !== 'Saved' || saved.some((v) => v.story.url === a.url)) &&
@@ -532,7 +537,19 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             </span>
           </button>
         </div>
-        <Daily p={progress} work={work} />
+        <div className="find">
+          <h1>Discover</h1>
+          <input
+            type="search"
+            aria-label="Search headlines and publishers"
+            placeholder="Search headlines or publishers"
+            value={search}
+            onChange={(e) => {
+              query(e.target.value)
+              setCount(10)
+            }}
+          />
+        </div>
         {!!picks.length && feature(picks)}
         <section>
           <div className="section split">
@@ -603,7 +620,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             <p className="empty">
               <Iris mood="thoughtful" className="companion" />
               {mode === 'Following' ? (
-                <a href="#Interests">Choose publishers to follow in Interests.</a>
+                <a href="#Interests">Choose publishers to follow in Settings.</a>
               ) : mode === 'Saved' ? (
                 <a href="#Saved">See your library for saved snapshots from earlier editions.</a>
               ) : (
@@ -796,7 +813,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             save={saveProgress}
             work={work}
             open={(dest, i) => go(dest, journeys[i])}
-            account={account.panel}
+            account={null}
           />
         )
       case 'Lab': {
@@ -810,7 +827,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             back={() => go('Workshop', selected)}
           />
         ) : (
-          heading('Exercise unavailable', 'Choose a practice journey in Projects.')
+          heading('Exercise unavailable', 'Choose a practice journey in Build.')
         )
       }
       case 'Workshop':
@@ -830,17 +847,25 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         }
         return heading('Project unavailable', 'Choose a project to start a workshop.')
       case 'Briefing':
+        return <Daily p={progress} work={work} />
+      case 'Discover':
         return briefing()
       case 'Interests':
         return (
           <>
             {heading(
-              'Your interests',
+              'Settings',
               'Choose what to follow. Your selections and learning preferences affect story and project order.',
             )}
             <a className="study-link" href="#Setup">
               Edit learning preferences →
             </a>
+            {account.panel}
+            <details className="privacy">
+              <summary>Privacy &amp; storage</summary>Guest saves stay in this browser. Clearing
+              site data removes them. No email is sent. Optional AI uses an explicit one-use key in
+              the workshop or tutor. Practice works without it.
+            </details>
             <div className="preferences">
               <StudioOptions />
               <Profile
@@ -848,11 +873,12 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 apply={(v) => {
                   update({ ...reader, prefs: v })
                   feed('For you')
+                  query('')
                   setLatest(false)
                   setFilter('All publishers')
                   setCategory('All categories')
                   setCount(10)
-                  go('Briefing')
+                  go('Discover')
                 }}
               />
             </div>
@@ -861,10 +887,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       case 'Projects':
         return (
           <>
-            {heading(
-              'Project discovery',
-              'Don’t just learn what’s new. Turn it into something of your own.',
-            )}
+            {heading('Build', 'Don’t just learn what’s new. Turn it into something of your own.')}
             {resume()}
             <section className="journeys">
               <h2>Try a learning journey</h2>
@@ -895,14 +918,28 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         return (
           <>
             {heading(
-              'Saved',
+              'Library',
               account.signed
                 ? 'Sync to keep your saved articles and projects.'
                 : 'Your articles and projects stay in this browser.',
             )}
-            <Library p={progress} work={work} />
-            {resume()}
-            {saved.length ? (
+            <div className="shelves">
+              {['All', 'Bookmarks', 'Drafts', 'Practice & code'].map((x) => (
+                <button key={x} aria-pressed={library === x} onClick={() => show(x)}>
+                  {x}
+                </button>
+              ))}
+            </div>
+            {(library === 'All' || library === 'Practice & code') && (
+              <Library p={progress} work={work} />
+            )}
+            {(library === 'All' || library === 'Drafts') && resume()}
+            {library === 'Drafts' && !work.length && (
+              <p>
+                No drafts yet. <a href="#Projects">Start a build</a>
+              </p>
+            )}
+            {library === 'Drafts' || library === 'Practice & code' ? null : saved.length ? (
               saved.map((v) => {
                 const a =
                   articles.find((s) => s.url === v.story.url && (!v.project || s.project)) ||
@@ -915,7 +952,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 <div>
                   <h3>Make this shelf yours</h3>
                   <p>Bookmark a story or project to find it here.</p>
-                  <a href="#Briefing">Browse discoveries →</a>
+                  <a href="#Discover">Browse discoveries →</a>
                 </div>
               </div>
             )}
@@ -1000,12 +1037,12 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             EyesOnDev
           </button>
           <nav aria-label="Main" className="nav">
-            {pages.map((n) => (
+            {Object.keys(nav).map((n) => (
               <button
                 key={n}
                 aria-current={
                   page === n ||
-                  (n === 'Briefing' && ['Article', 'Why'].includes(page)) ||
+                  (n === 'Discover' && ['Article', 'Why', 'Sources'].includes(page)) ||
                   (n === 'Learn' && ['Setup', 'Study', 'Method', 'Summary'].includes(page)) ||
                   (n === 'Projects' && ['Project', 'Workshop', 'Lab'].includes(page))
                     ? 'page'
@@ -1013,12 +1050,18 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
                 }
                 onClick={() => go(n)}
               >
-                {n}
-                {n === 'Saved' && saved.length ? ' (' + saved.length + ')' : ''}
+                {titleFor(n)}
               </button>
             ))}
           </nav>
           <div className="tools">
+            <button
+              className="link shelf"
+              aria-current={page === 'Saved' ? 'page' : undefined}
+              onClick={() => go('Saved')}
+            >
+              Library{saved.length ? ' (' + saved.length + ')' : ''}
+            </button>
             <button
               className="save"
               aria-label="Switch theme"
@@ -1029,11 +1072,12 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             </button>
             <button
               className="pill"
+              aria-label="Settings"
               aria-current={page === 'Interests' ? 'page' : undefined}
               onClick={() => go('Interests')}
             >
               <Icon name="settings" size={16} />
-              Interests
+              <span>Settings</span>
             </button>
           </div>
         </div>
@@ -1079,7 +1123,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             EyesOnDev · {articles.length} articles from{' '}
             {new Set(articles.map((a) => a.source)).size} official feeds
           </span>
-          <button className="link" onClick={() => go('Sources')}>
+          <button className="link" aria-label="Sources & credits" onClick={() => go('Sources')}>
             Sources & credits {arrow}
           </button>
         </div>

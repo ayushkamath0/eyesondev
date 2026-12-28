@@ -72,7 +72,6 @@ try {
         } else await form.locator('[type=number]').fill(String(value ?? q.answer))
       }
       await form.locator('select').selectOption('1')
-      if (!assisted) await form.locator('[type=checkbox]').check()
       await form.locator('.action').click()
       await p.locator('.feedback').waitFor()
       const latest = (await log()).at(-1)
@@ -144,7 +143,7 @@ try {
     await p.getByText('First delayed recall').waitFor()
     await inspect('recall')
     assert.equal(state(await log(), 3).recalls.length, 1)
-    await go('Briefing')
+    await go('Discover')
     await button('Following').click()
     await p.locator('.feed .follow-source').first().click()
     await button('For you').click()

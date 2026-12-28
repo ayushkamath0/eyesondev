@@ -52,7 +52,7 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
       onSubmit={(e) => {
         e.preventDefault()
         save({ ...progress, survey: s, skipped: false })
-        studio.set({ time: s.time })
+        studio.set({ time: s.time, visit: undefined })
         jump('Learn')
       }}
     >
@@ -65,8 +65,8 @@ function Survey({ progress, save }: Pick<Props, 'progress' | 'save'>) {
       </div>
       <h1>Shape your practice</h1>
       <p>
-        Every concept begins at Beginner. Your choices sort the briefing and projects and suggest a
-        starting path. Only independent demonstrations advance a level.
+        Your level is a starting preference, not proof of mastery. Your choices sort the briefing
+        and projects and suggest a starting path. Only independent demonstrations advance a level.
       </p>
       <fieldset>
         <legend>What feels familiar?</legend>
@@ -465,13 +465,14 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
           <span>
             {visit.length} min session · {visit.ids.length} of up to {visit.limit} checks
           </span>
+          <a href="#Briefing">Pause</a>
           <progress aria-label="Session checks" max={visit.limit} value={visit.ids.length} />
           <a href="#Summary" onClick={() => set({ visit: { ...visit, closed: true } })}>
-            Wrap up
+            Done for today
           </a>
         </div>
       )}
-      <div className="path-grid">
+      <div className="path-grid lesson-focus">
         <section>
           <div className="label">
             {c.language} · {lessons[c.track].title}
@@ -613,9 +614,9 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
             />
           )}
         </section>
-        <aside>
+        <details className="extra">
+          <summary>Study notes, progress &amp; source</summary>
           <section className="block">
-            <div className="label">Study notes</div>
             <Milestones passed={st.passed} active={!gap} />
             <h2>Before you build</h2>
             <p>
@@ -661,7 +662,7 @@ function Lesson({ c, stage, progress: p, save, open }: Props & { c: Concept; sta
             </div>
             <p>Guided sandbox work is practice only. Return for a separate independent task.</p>
           </section>
-        </aside>
+        </details>
       </div>
     </div>
   )
@@ -683,7 +684,7 @@ function Check({
   const challenge = build(c.id, level, variant)
   const [answer, set] = useState(''),
     [confidence, rate] = useState(''),
-    [own, declare] = useState(false)
+    [external, declare] = useState(false)
   const [busy, wait] = useState(false),
     [error, warn] = useState('')
   const controller = useRef<AbortController | null>(null)
@@ -732,7 +733,7 @@ function Check({
         variant,
         correct,
         confidence: +confidence,
-        assisted: help || !own,
+        assisted: help || external,
       },
       message,
       coding ? answer : undefined,
@@ -837,8 +838,8 @@ function Check({
       )}
       {mode !== 'explore' && !help && (
         <label className="line">
-          <input type="checkbox" checked={own} onChange={(e) => declare(e.target.checked)} />I
-          worked independently without hints or a supplied solution.
+          <input type="checkbox" checked={external} onChange={(e) => declare(e.target.checked)} />I
+          used outside help. Record as practice.
         </label>
       )}
       {help ? (
@@ -876,8 +877,8 @@ function Check({
               ? 'Run code check'
               : mode === 'explore'
                 ? 'Check example'
-                : own && !help
-                  ? 'Check answer'
+                : !external && !help
+                  ? 'Check independently'
                   : 'Check as practice'}{' '}
           →
         </button>

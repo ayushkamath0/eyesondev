@@ -215,11 +215,8 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
       : stats[v.concept].passed === Number(v.stage))
       ? v
       : undefined
-  const last = [...p.log]
-    .reverse()
-    .find((a) => a.mode === 'check' && stats[a.concept].passed === a.level)
-  const resume = last && !due.length ? concepts[last.concept] : undefined
-  const c = active ? concepts[active.concept] : (resume ?? next)
+  const freshGuest = !p.survey && !p.log.length && !active && !p.skipped
+  const c = active ? concepts[active.concept] : next
   const s = stats[c.id]
   const review = active ? active.stage === 'review' : due[0]?.id === c.id
   const done = !review && s.passed === 4
@@ -238,6 +235,10 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
   }
   const current = active ?? fresh
   const launch = () => {
+    if (freshGuest) {
+      location.hash = 'Setup'
+      return
+    }
     if (done) {
       location.hash = project
       return
@@ -245,14 +246,20 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
     set({ visit: current })
     location.hash = visitLink(current)
   }
-  const cta = done
-    ? 'Open workshop'
-    : active || resume
-      ? 'Resume session'
-      : review
-        ? 'Start review'
-        : 'Start session'
-  const task = done ? 'Shape your own project.' : headlines[c.id]
+  const cta = freshGuest
+    ? 'Choose your path'
+    : done
+      ? 'Open workshop'
+      : active
+        ? 'Resume session'
+        : review
+          ? 'Start review'
+          : 'Start session'
+  const task = freshGuest
+    ? 'Turn tech news into skills you can show.'
+    : done
+      ? 'Shape your own project.'
+      : headlines[c.id]
   const note = review
     ? 'One recall and feedback'
     : s.next === 5
@@ -260,28 +267,38 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
       : outcomes[timeIndex]
   return (
     <>
-      <div className="day-grid">
+      <div className="day-grid focus-home">
         <section className="ritual">
           <div className="ritual-copy">
-            <div className="studio-eyebrow">
-              <Icon name="code" size={19} />{' '}
-              {review
-                ? 'Review'
-                : done
-                  ? 'Your project'
-                  : active || resume
-                    ? 'Pick up here'
-                    : 'Today’s practice'}{' '}
-              <span className="concept-label">
-                {' '}
-                {c.language} · {c.name}
-              </span>
-            </div>
+            {freshGuest ? (
+              <div className="studio-eyebrow">Learn as a guest · No key required</div>
+            ) : (
+              <div className="studio-eyebrow">
+                <Icon name="code" size={19} />{' '}
+                {review
+                  ? 'Review'
+                  : done
+                    ? 'Your project'
+                    : active
+                      ? 'Pick up here'
+                      : 'Today’s practice'}{' '}
+                <span className="concept-label">
+                  {' '}
+                  {c.language} · {c.name}
+                </span>
+              </div>
+            )}
             <h1>{task}</h1>
-            <p>{done ? 'Build a project around a problem you care about.' : prompts[c.id]}</p>
+            <p>
+              {freshGuest
+                ? 'Pick a real announcement, practice the idea behind it, then build a project you can explain.'
+                : done
+                  ? 'Build a project around a problem you care about.'
+                  : prompts[c.id]}
+            </p>
             <div className="session-row">
               <div>
-                {!done && (
+                {!done && !freshGuest && (
                   <div className="session-settings">
                     {!active ? (
                       <div role="group" className="durations" aria-label="Study session length">
@@ -307,13 +324,18 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                 <button className="action" onClick={launch}>
                   {cta} <span aria-hidden="true">→</span>
                 </button>
+                {freshGuest && (
+                  <a className="link" href="#Learn">
+                    Skip setup
+                  </a>
+                )}
                 {active && (
                   <a
                     className="pause"
                     href="#Summary"
                     onClick={() => set({ visit: { ...active, closed: true } })}
                   >
-                    Wrap up
+                    Done for today
                   </a>
                 )}
                 {v?.closed && v.ids.length > 0 && (
@@ -336,17 +358,20 @@ export function Daily({ p, work }: { p: Progress; work: Draft[] }) {
                       : 'curious'
               }
             />
-            {!done && <Experiment key={c.id} id={c.id} launch={launch} cta={cta} />}
+            {!freshGuest && !done && <Experiment key={c.id} id={c.id} launch={launch} cta={cta} />}
           </div>
         </section>
         <aside className="desk-side">
-          <Calendar p={p} />
+          <details className="week">
+            <summary>Weekly progress</summary>
+            <Calendar p={p} />
+          </details>
           <a href={due.length ? '#Study|' + due[0].id + '|review' : '#Learn'}>
             <span className="desk-symbol">
               <Glyph name="review" />
             </span>
             <div>
-              <strong>{due.length ? due.length + ' ready to review' : 'Review queue'}</strong>
+              <strong>{due.length ? due.length + ' ready to review' : '0 reviews due'}</strong>
               <small>{due.length ? due[0].name : 'All clear for today'}</small>
             </div>
             <span className="outward" aria-hidden="true">

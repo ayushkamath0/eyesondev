@@ -66,7 +66,6 @@ try {
           } else await form.locator('[type=number]').fill(String(q.answer))
         }
         await form.locator('select').selectOption('0')
-        await form.locator('[type=checkbox]').check()
         await form.locator('.action').click()
         await p.locator('.feedback').waitFor()
         assert.equal((await history()).at(-1).correct, true)

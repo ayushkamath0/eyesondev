@@ -66,7 +66,6 @@ try {
           .locator('textarea')
           .fill('The distance between the endpoints is independent of input order.')
       await form.locator('select').selectOption('2')
-      if (own) await form.locator('input[type=checkbox]').check()
       await form.locator('.action').click()
       await p.locator('.feedback,form.check [role=alert]').waitFor()
       if (await p.locator('form.check [role=alert]').count())

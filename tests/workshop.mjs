@@ -10,7 +10,7 @@ try {
   for (const width of [1440, 390]) {
     const p = await browser.newPage({ viewport: { width, height: 930 }, reducedMotion: 'reduce' })
     p.setDefaultTimeout(5500)
-    await p.goto('http://127.0.0.1:4195')
+    await p.goto('http://127.0.0.1:4195/#Discover')
     await p.getByText('Explore project').first().click()
     await p.getByText(/Make it yours/).click()
     await p.getByText('Start my draft').click()
@@ -18,7 +18,7 @@ try {
     await p.getByRole('alert').waitFor()
     await p.locator('#problem').fill('A club loses track of changes')
     await p.reload()
-    await p.getByRole('button', { name: 'Saved', exact: true }).first().click()
+    await p.getByRole('button', { name: 'Library', exact: true }).first().click()
     await p.getByText(/Resume ·/).click()
     assert.equal(await p.locator('#problem').inputValue(), 'A club loses track of changes')
     await p.locator('#audience').fill('Student maintainers')

@@ -1,0 +1,105 @@
+.focus-home {
+  margin-top: 24px;
+}
+.focus-home .ritual-copy {
+  padding-block: clamp(32px, 5vw, 72px);
+}
+.focus-home .session-row > div,
+.shelves,
+.find,
+.practice,
+.bridge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.focus-home .session-row .link {
+  color: var(--accent);
+}
+.find {
+  justify-content: space-between;
+  margin: 16px 0 24px;
+}
+.find input {
+  width: min(100%, 26rem);
+  font: inherit;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 12px;
+}
+.week,
+.privacy,
+.extra {
+  padding: 16px 0;
+}
+.week summary,
+.extra summary,
+.privacy summary {
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.shelves {
+  margin: 12px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.shelves button {
+  border-bottom: 3px solid transparent;
+}
+.shelves [aria-pressed='true'],
+.shelf[aria-current] {
+  border-bottom: 3px solid var(--accent);
+  color: var(--accent);
+}
+.path .lesson-focus {
+  display: block;
+  max-width: 46rem;
+  margin: 16px auto;
+}
+.lesson-focus h1 {
+  font-size: var(--section);
+}
+.lesson-focus .stages {
+  margin: 8px 0 16px;
+}
+.bridge {
+  color: var(--linen);
+  gap: 6px;
+}
+.bridge :is(button, a) {
+  color: inherit;
+  text-decoration: underline;
+}
+@media (max-width: 66rem) {
+  .mast {
+    flex-wrap: wrap;
+  }
+  .mast .nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 39rem) {
+  .mast .tools .pill span {
+    display: none;
+  }
+  .mast .tools .pill {
+    width: 44px;
+    justify-content: center;
+  }
+  .mast .tools {
+    gap: 0;
+  }
+  .shelf {
+    font-size: var(--caption);
+  }
+  .focus-home .ritual-copy {
+    padding-block: 24px 0;
+  }
+}
