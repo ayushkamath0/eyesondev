@@ -3,6 +3,8 @@ import { loadEdition, validStory } from './edition.ts'
 import { Discover } from './Assist'
 import { loadCache, withIdeas } from './discovery'
 import './learn.css'
+import { Workshop } from './Workshop'
+import { drafts, storage, type Draft } from './drafts'
 import baseline from '../snapshot.json'
 import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -142,16 +144,28 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
     [filter, setFilter] = useState('All publishers'),
     [category, setCategory] = useState('All categories'),
     [count, setCount] = useState(10)
+  const [work, setWork] = useState(drafts)
+  function saveDraft(d: Draft) {
+    const next = [d, ...work.filter((v) => v.story.url !== d.story.url)]
+    setWork(next)
+    try {
+      localStorage.setItem(storage, JSON.stringify(next))
+      return true
+    } catch {
+      return false
+    }
+  }
   const [route, setRoute] = useState(location.hash)
   const [now] = useState(Date.now)
   const [path, slug, origin] = route.slice(1).split('|')
   const page = path || 'Briefing',
     back = pages.includes(origin) ? origin : 'Briefing'
   const find = (s: Story) => encodeURIComponent(s.url) === slug
+  const draft = work.find((d) => find(d.story))
   const current = articles.find(find)
   const archived =
-    page === 'Project' && !current?.project
-      ? saved.find((v) => v.project && v.story.project && find(v.story))?.story
+    (page === 'Project' || page === 'Workshop') && !current?.project
+      ? (saved.find((v) => v.project && v.story.project && find(v.story))?.story ?? draft?.story)
       : undefined
   const selected =
     archived ??
@@ -500,6 +514,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
             <p className="intro">{build ? p.pitch : a.summary}</p>
             {build ? (
               <>
+                <button className="action" onClick={() => go('Workshop', a)}>
+                  {work.some((d) => d.story.url === a.url) ? 'Resume workshop' : 'Make it yours'} →
+                </button>
                 <h2>Why now</h2>
                 <p>{p.reason}</p>
                 <h2>Implementation steps</h2>
@@ -582,8 +599,38 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
       </>
     )
   }
+  function resume() {
+    return (
+      work.length > 0 && (
+        <section className="drafts">
+          <h2>Workshop drafts</h2>
+          {work.map((d) => (
+            <div key={d.story.url}>
+              <button className="link" onClick={() => go('Workshop', d.story)}>
+                Resume · {d.values.name || d.story.project!.name} →
+              </button>
+            </div>
+          ))}
+        </section>
+      )
+    )
+  }
   function contents() {
     switch (page) {
+      case 'Workshop':
+        if ((draft?.story ?? selected)?.project) {
+          const source = (draft?.story ?? selected)!
+          return (
+            <Workshop
+              key={source.url}
+              story={source}
+              draft={draft}
+              save={saveDraft}
+              back={() => go('Project', source)}
+            />
+          )
+        }
+        return heading('Project unavailable', 'Choose a project to start a workshop.')
       case 'Briefing':
         return briefing()
       case 'Interests':
@@ -611,8 +658,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
           <>
             {heading(
               'Project discovery',
-              'Build something from a real announcement. Ideas are ordered by your interests, the publication date and your preferred difficulty.',
+              'Don’t just learn what’s new. Turn it into something of your own.',
             )}
+            {resume()}
             <Discover articles={articles} changed={setCache} />
             {projects.length ? (
               projects.map(project)
@@ -625,6 +673,7 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         return (
           <>
             {heading('Saved', 'Your articles and projects stay in this browser.')}
+            {resume()}
             {saved.length ? (
               saved.map((v) => {
                 const a =

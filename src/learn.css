@@ -48,3 +48,98 @@ textarea:focus-visible {
   outline: 3px solid #ae630b;
   outline-offset: 3px;
 }
+.workshop,
+.drafts {
+  overflow-wrap: anywhere;
+}
+.workshop .split,
+.learn-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.steps {
+  display: flex;
+  padding: 0;
+  margin: 16px 0 32px;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.steps li {
+  padding: 8px 0;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--dim);
+}
+.steps [aria-current] {
+  color: var(--accent);
+  border-bottom: 2px solid;
+}
+.workshop .reading h1:focus {
+  outline: none;
+}
+.workshop .answer {
+  font-weight: 600;
+  display: block;
+  margin-top: 20px;
+}
+.answer textarea {
+  display: block;
+  background: var(--surface);
+  padding: 12px;
+  width: 100%;
+  resize: vertical;
+  color: var(--ink);
+  font:
+    400 16px/1.5 'Segoe UI',
+    sans-serif;
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.answer textarea::placeholder {
+  color: var(--dim);
+}
+.workshop .choice {
+  white-space: pre-wrap;
+  margin: 12px 0;
+}
+.workshop .block p,
+.workshop details {
+  margin: 12px 0;
+}
+.learn-actions {
+  margin: 24px 0;
+  justify-content: space-between;
+}
+.learn-actions .link,
+.learn-actions .action {
+  margin: 0;
+}
+.drafts {
+  padding: 20px;
+  background: var(--tint);
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.drafts .link {
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .workshop .steps {
+    gap: 8px;
+    margin: 8px 0 18px;
+  }
+  .steps li {
+    font-size: 12px;
+  }
+  .workshop aside {
+    position: static;
+  }
+  .workshop aside svg.asideArt {
+    display: none;
+  }
+}
