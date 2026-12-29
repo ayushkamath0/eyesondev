@@ -522,6 +522,9 @@ body .day-line {
 body .find {
   margin-block: 8px 16px;
 }
+.find > label {
+  display: none;
+}
 body .find input {
   border: 1px solid var(--edge);
   padding: 10px 14px;
@@ -878,7 +881,7 @@ body .asideArt .print-object {
   padding: clamp(20px, 2.5vw, 32px);
   overflow: visible;
 }
-.reader-body .path .desk h2 {
+.reader-body .path .desk > div > h2 {
   font-size: var(--section);
 }
 .reader-body .path .desk .climb {
@@ -1629,5 +1632,84 @@ body .reader-body .story .author {
   }
   .reader-body .method-diagram span + span:before {
     margin-right: 6px;
+  }
+}
+
+/* Size secondary columns against available reading space, including text zoom. */
+.reader-body {
+  container: workspace / inline-size;
+}
+.climb {
+  container: staircase / inline-size;
+}
+@container staircase (max-width: 24rem) {
+  .climb li small {
+    display: none;
+  }
+}
+@container warmup (max-width: 16rem) {
+  body .experiment .prediction {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  body .experiment .prediction > h2 {
+    font-size: 1.125rem;
+  }
+  body .experiment .prediction .iris {
+    width: 44px;
+  }
+  .experiment .split {
+    flex-wrap: wrap;
+  }
+}
+.lab .checks {
+  container: results / inline-size;
+}
+@container results (max-width: 20rem) {
+  .lab .checks li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab .checks li code {
+    grid-column: 1/-1;
+  }
+}
+@container workspace (max-width: 20rem) {
+  .find > label {
+    display: block;
+    width: 100%;
+    font-size: var(--small);
+  }
+  .find input::placeholder {
+    opacity: 0;
+  }
+  .focus-home .date-line {
+    flex-wrap: wrap;
+  }
+  .focus-home .desk-side,
+  .reader-body .interview .prompt,
+  .reader-body .lesson-focus .stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .find + .rail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+  body .find + .rail select {
+    width: 100%;
+  }
+}
+@container workspace (max-width: 15rem) {
+  .reader-body .projectrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader-body .projectrow .save {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .reader-body .lead h3 button,
+  .reader-body .projectrow h2 button {
+    font-size: 1.0625rem;
   }
 }

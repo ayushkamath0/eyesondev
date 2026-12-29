@@ -554,7 +554,9 @@ function App({ edition, bundled = false }: { edition: Edition; bundled?: boolean
         </div>
         <div className="find">
           <h1>Discover</h1>
+          <label htmlFor="discovery-search">Search headlines and publishers</label>
           <input
+            id="discovery-search"
             type="search"
             aria-label="Search headlines and publishers"
             placeholder="Search headlines or publishers"

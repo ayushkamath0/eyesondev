@@ -2,6 +2,7 @@ body:has(.experiment[open]) {
   overflow: hidden;
 }
 .experiment {
+  container: warmup / inline-size;
   width: min(540px, 94vw);
   background: var(--paper);
   color: var(--ink);
@@ -16,9 +17,18 @@ body:has(.experiment[open]) {
 .experiment::backdrop {
   background: rgb(9 19 50/0.55);
 }
+.experiment > .split:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: start;
+}
+.experiment > .split:first-child .label {
+  align-self: center;
+}
 .experiment .close-experiment {
   display: grid;
   place-items: center;
+  min-height: 44px;
   width: 44px;
   font-size: 1.6rem;
 }
@@ -123,7 +133,7 @@ body:has(.experiment[open]) {
     font-size: 1.125rem;
   }
   .experiment .split {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 4px;
   }
   .experiment .action {

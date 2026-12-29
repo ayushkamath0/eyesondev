@@ -56,16 +56,16 @@
   border-top: 1px solid var(--line);
   align-items: center;
 }
-.path .desk h2 {
+.path .desk > div > h2 {
   font-size: var(--large);
 }
-.path .desk p,
+.path .desk > div > p,
 .path-grid p,
 .library p {
   margin: 12px 0;
   color: var(--muted);
 }
-.path .desk .action {
+.path .desk > div > .action {
   margin-top: 8px;
 }
 .path .reason,
